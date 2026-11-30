@@ -1,0 +1,23 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# next
+/.next/
+/out/
+
+# env — keep secrets out of git
+.env
+.env.*
+!.env.example
+
+# debug / os
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
