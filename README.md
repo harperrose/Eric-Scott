@@ -11,7 +11,7 @@ There is no CMS admin panel in this repository. Editing happens in the ButterCMS
 3. Set `BUTTER_CMS_API_TOKEN` to your ButterCMS read API token
 4. Start the site: `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000). The home page loads the `landing-page` page type, portfolio projects, and the latest blog posts. Project pages live at `/projects` and `/projects/[slug]`. `.env` is gitignored.
+Open [http://localhost:3000](http://localhost:3000). The home page lists blog posts with `butter.post.list()` and loads the single page `landing-page` with `butter.page.retrieve('*', 'landing-page')`. The read token comes from `BUTTER_CMS_API_TOKEN`. Project pages live at `/projects` and `/projects/[slug]`. `.env` is gitignored.
 
 ## Portfolio projects
 

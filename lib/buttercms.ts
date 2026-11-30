@@ -84,82 +84,35 @@ export interface LandingPageFields {
 export type ButterPage = ButterTypes.Page<LandingPageFields>;
 export type ButterPost = ButterTypes.Post;
 
-/** Slug requested for the example page. */
-export const LANDING_PAGE_SLUG = "landing-page";
-
-/** Page type on this Butter account (API slug uses a hyphen). */
-const LANDING_PAGE_TYPE = "landing-page";
-
-export async function getLatestPosts(pageSize = 10) {
+export async function getLatestPosts() {
   const butter = getButterClient();
-  const response = await butter.post.list({
-    page: 1,
-    page_size: pageSize,
-  });
+  const resp = await butter.post.list();
 
-  if (!response.data?.data) {
+  if (!resp.data?.data) {
     throw new Error("Failed to load blog posts from ButterCMS.");
   }
 
   return {
-    posts: response.data.data,
-    meta: response.data.meta ?? null,
+    posts: resp.data.data,
+    meta: resp.data.meta ?? null,
   };
 }
 
-/**
- * Load the landing page.
- *
- * Tries the requested slug `landing-page` first (single page, then the
- * `landing-page` page type). This account publishes that page type as
- * `landing-page-with-components`, so when the exact slug is missing we
- * retrieve the published page of the same type.
- */
+/** Single page slug passed to `page.retrieve('*', 'landing-page')`. */
+export const LANDING_PAGE_SLUG = "landing-page";
+
 export async function getLandingPage(): Promise<ButterPage> {
   const butter = getButterClient();
-  const attempts: Array<[string, string]> = [
-    ["*", LANDING_PAGE_SLUG],
-    [LANDING_PAGE_TYPE, LANDING_PAGE_SLUG],
-  ];
-
-  let lastError: unknown;
-  for (const [pageType, slug] of attempts) {
-    try {
-      const response = await butter.page.retrieve<LandingPageFields>(
-        pageType,
-        slug,
-      );
-      if (response.data?.data) {
-        return response.data.data;
-      }
-    } catch (error) {
-      lastError = error;
-    }
-  }
-
-  const listed = await butter.page.list<LandingPageFields>(LANDING_PAGE_TYPE);
-  const pages = listed.data?.data ?? [];
-  const match =
-    pages.find((page) => page.slug === LANDING_PAGE_SLUG) ??
-    pages.find((page) => page.slug.startsWith(`${LANDING_PAGE_SLUG}-`)) ??
-    pages[0];
-
-  if (!match) {
-    throw lastError instanceof Error
-      ? lastError
-      : new Error(`No ButterCMS page found for slug "${LANDING_PAGE_SLUG}".`);
-  }
-
-  const response = await butter.page.retrieve<LandingPageFields>(
-    match.page_type || LANDING_PAGE_TYPE,
-    match.slug,
+  const page = await butter.page.retrieve<LandingPageFields>(
+    "*",
+    LANDING_PAGE_SLUG,
   );
 
-  if (!response.data?.data) {
-    throw new Error(`Failed to load ButterCMS page "${match.slug}".`);
+  if (!page.data?.data) {
+    throw new Error("Failed to load the landing page from ButterCMS.");
   }
 
-  return response.data.data;
+  return page.data.data;
 }
 
 export function errorMessage(error: unknown) {
