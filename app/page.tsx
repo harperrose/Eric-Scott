@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const [pageResult, postsResult, projectsResult] = await Promise.allSettled([
     getLandingPage(),
-    getLatestPosts(6),
+    getLatestPosts(),
     getProjects(),
   ]);
 
