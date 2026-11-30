@@ -1,18 +1,23 @@
+import Link from "next/link";
 import { LandingPageView } from "@/components/landing-page";
+import { ProjectList } from "@/components/project-list";
 import { PostList } from "@/components/post-list";
-import { ErrorState } from "@/components/status";
+import { SiteHeader } from "@/components/site-header";
+import { EmptyState, ErrorState } from "@/components/status";
 import {
   errorMessage,
   getLandingPage,
   getLatestPosts,
 } from "@/lib/buttercms";
+import { getProjects, ProjectCatalogError } from "@/lib/projects";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [pageResult, postsResult] = await Promise.allSettled([
+  const [pageResult, postsResult, projectsResult] = await Promise.allSettled([
     getLandingPage(),
     getLatestPosts(6),
+    getProjects(),
   ]);
 
   const pageTitle =
@@ -22,10 +27,14 @@ export default async function HomePage() {
 
   return (
     <main className="shell">
-      <header className="masthead">
-        <p className="mark">Eric Scott</p>
-        <p className="masthead-note">{pageTitle}</p>
-      </header>
+      <SiteHeader note={pageTitle} />
+
+      <section aria-labelledby="projects-heading" className="panel">
+        <h2 id="projects-heading" className="section-label">
+          Projects
+        </h2>
+        <ProjectsSection result={projectsResult} />
+      </section>
 
       <section aria-labelledby="landing-heading" className="panel">
         <h2 id="landing-heading" className="section-label">
@@ -55,5 +64,43 @@ export default async function HomePage() {
         )}
       </section>
     </main>
+  );
+}
+
+function ProjectsSection({
+  result,
+}: {
+  result: PromiseSettledResult<Awaited<ReturnType<typeof getProjects>>>;
+}) {
+  if (result.status === "rejected") {
+    if (result.reason instanceof ProjectCatalogError) {
+      return (
+        <>
+          <EmptyState message="Add a Project page type in ButterCMS to publish portfolio work." />
+          <p className="back-link">
+            <Link href="/projects">Project setup</Link>
+          </p>
+        </>
+      );
+    }
+    return (
+      <ErrorState
+        title="Could not load portfolio projects"
+        message={errorMessage(result.reason)}
+      />
+    );
+  }
+
+  if (result.value.length === 0) {
+    return <EmptyState message="No portfolio projects have been published yet." />;
+  }
+
+  return (
+    <>
+      <ProjectList projects={result.value.slice(0, 3)} />
+      <p className="back-link">
+        <Link href="/projects">All projects</Link>
+      </p>
+    </>
   );
 }

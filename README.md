@@ -11,6 +11,21 @@ There is no CMS admin panel in this repository. Editing happens in the ButterCMS
 3. Set `BUTTER_CMS_API_TOKEN` to your ButterCMS read API token
 4. Start the site: `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000). The home page loads the `landing-page` page type and the latest blog posts. `.env` is gitignored.
+Open [http://localhost:3000](http://localhost:3000). The home page loads the `landing-page` page type, portfolio projects, and the latest blog posts. Project pages live at `/projects` and `/projects/[slug]`. `.env` is gitignored.
+
+## Portfolio projects
+
+Projects are ButterCMS pages of type `project`. Page types are created in the dashboard; this read token cannot create the schema. Add a Page Type named **Project** with:
+
+| Field | API slug | Type |
+| --- | --- | --- |
+| Title | `title` | Short text |
+| Hero image | `hero_image` | Media |
+| Overview | `overview` | Long text |
+| Body | `body` | WYSIWYG |
+| Gallery | `gallery` | Repeater with an `image` media field. `caption` is optional. |
+| Related projects | `related_projects` | One-to-many reference to other Project pages |
+
+Publish a page for each project. The site lists them and renders the hero, title, overview, body, gallery, and related projects.
 
 Node.js 20 or newer is required by the ButterCMS SDK.
