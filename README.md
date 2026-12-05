@@ -1,26 +1,26 @@
 # Eric Scott
 
-Portfolio site. Page and blog content is loaded from [ButterCMS](https://buttercms.com/docs).
+Portfolio site. Channels, posts, and project pages are loaded from the [Are.na API](https://www.are.na/developers).
 
-There is no CMS admin panel in this repository. Editing happens in the ButterCMS dashboard. This app is a Next.js reader that uses the official JavaScript SDK.
+There is no CMS admin in this repository. Editing happens on Are.na. This app is a Next.js reader.
 
 ## Setup
 
 1. Install dependencies: `npm install`
 2. Copy `.env.example` to `.env`
-3. Set `BUTTER_CMS_API_TOKEN` to your ButterCMS read API token
-4. Start the site: `npm run dev`
+3. Start the site: `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000). The home page lists blog posts with `butter.post.list()` and loads the single page `landing-page` with `butter.page.retrieve('*', 'landing-page')`. The read token comes from `BUTTER_CMS_API_TOKEN`. Project pages live at `/projects` and `/projects/[slug]`. `.env` is gitignored.
+Open [http://localhost:3000](http://localhost:3000). Public channels load without a token. Set `ARENA_ACCESS_TOKEN` to a personal access token from [Are.na settings](https://www.are.na/settings/oauth) when a channel is private. `.env` is gitignored.
 
-## Project pages
+## Channels
 
-Projects are a category of their own, separate from blog posts. Each project page has a name, a description, a hero image, and an image gallery. The site ships three of these pages, with images in `public/images/projects/`:
+| Env | Default | What it renders |
+| --- | --- | --- |
+| `ARENA_LANDING_CHANNEL` | `about-are-na` | Channel title, description, and the first page of blocks |
+| `ARENA_POSTS_CHANNEL` | `are-na-blog` | Latest blocks: title, description, image, author, and date |
+| `ARENA_PROJECT_CHANNELS` | `chairs,houses,windows` | One project page per channel slug |
+| `ARENA_PROJECTS_CHANNEL` | unset | A channel whose contents are the project channels. When this is set, it is used instead of the comma-separated list |
 
-- Cedar porch — `/projects/cedar-porch`
-- Shop bench — `/projects/shop-bench`
-- Garden path — `/projects/garden-path`
+A project channel uses its title as the name and its description as the description. The first image block is the hero. The rest of the image blocks are the gallery. Project pages live at `/projects` and `/projects/[slug]`.
 
-Pages published in ButterCMS under the page type `project` are listed beside these. Map `title` to the name, `overview` to the description, `hero_image` to the hero, and a `gallery` repeater (an `image` field, optional `caption`) to the gallery.
-
-Node.js 20 or newer is required by the ButterCMS SDK.
+The reader requests one page of contents per channel (up to 24 blocks) and revalidates every five minutes.

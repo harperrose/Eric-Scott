@@ -11,7 +11,7 @@ export default function Error({
     <div className="status status-error" role="alert">
       <p className="status-kicker">Error</p>
       <h1>Could not load portfolio projects</h1>
-      <p>{error.message || "ButterCMS returned an unexpected error."}</p>
+      <p>{error.message || "Are.na returned an unexpected error."}</p>
       <button type="button" onClick={reset}>
         Try again
       </button>
