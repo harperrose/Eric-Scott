@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ProjectSetupNotice } from "@/components/project-setup";
 import { ProjectView } from "@/components/project-view";
-import { plainText, getProject, ProjectCatalogError } from "@/lib/projects";
+import { plainText, getProject } from "@/lib/projects";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -32,16 +31,9 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  try {
-    const project = await getProject(slug);
-    if (!project) {
-      notFound();
-    }
-    return <ProjectView project={project} />;
-  } catch (error) {
-    if (error instanceof ProjectCatalogError) {
-      return <ProjectSetupNotice />;
-    }
-    throw error;
+  const project = await getProject(slug);
+  if (!project) {
+    notFound();
   }
+  return <ProjectView project={project} />;
 }

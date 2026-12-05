@@ -1,4 +1,4 @@
-import type { ButterPost } from "@/lib/buttercms";
+import type { ArenaPost } from "@/lib/arena";
 import { EmptyState } from "@/components/status";
 
 function formatPublished(value: string | null) {
@@ -17,16 +17,9 @@ function formatPublished(value: string | null) {
   }).format(date);
 }
 
-function authorName(post: ButterPost) {
-  const name = [post.author?.first_name, post.author?.last_name]
-    .filter(Boolean)
-    .join(" ");
-  return name || "Unknown author";
-}
-
-export function PostList({ posts }: { posts: ButterPost[] }) {
+export function PostList({ posts }: { posts: ArenaPost[] }) {
   if (posts.length === 0) {
-    return <EmptyState message="No blog posts have been published yet." />;
+    return <EmptyState message="This Are.na channel has no blocks yet." />;
   }
 
   return (
@@ -34,20 +27,27 @@ export function PostList({ posts }: { posts: ButterPost[] }) {
       {posts.map((post) => {
         const published = formatPublished(post.published);
         return (
-          <li key={post.slug}>
+          <li key={post.id}>
             <article>
-              {post.featured_image ? (
-                <img
-                  src={post.featured_image}
-                  alt={post.featured_image_alt || ""}
-                />
-              ) : null}
+              {post.image ? (
+                <img src={post.image} alt={post.imageAlt} />
+              ) : (
+                <div className="project-card-placeholder" aria-hidden="true" />
+              )}
               <div>
                 <p className="post-meta">
-                  <span>{authorName(post)}</span>
-                  {published ? <time dateTime={post.published ?? undefined}>{published}</time> : null}
+                  <span>{post.author}</span>
+                  {published ? (
+                    <time dateTime={post.published}>{published}</time>
+                  ) : null}
                 </p>
-                <h3>{post.title}</h3>
+                <h3>
+                  {post.url ? (
+                    <a href={post.url}>{post.title}</a>
+                  ) : (
+                    post.title
+                  )}
+                </h3>
                 {post.summary ? <p>{post.summary}</p> : null}
               </div>
             </article>

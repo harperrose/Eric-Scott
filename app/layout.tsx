@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Eric Scott",
-  description: "Portfolio site with content from ButterCMS.",
+  description: "Portfolio site with content from Are.na.",
 };
 
 export default function RootLayout({

@@ -237,6 +237,26 @@ blockquote {
   border: 1px solid var(--line);
 }
 
+.post-list img,
+.post-list .project-card-placeholder {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #efe8dc;
+}
+
+.landing figure {
+  margin: 0.8rem 0 0;
+}
+
+.landing figcaption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.88rem;
+}
+
 .post-meta {
   display: flex;
   gap: 0.8rem;
