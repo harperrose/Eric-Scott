@@ -4,16 +4,16 @@ import { plainText } from "@/lib/projects";
 
 function Card({
   slug,
-  title,
-  overview,
+  name,
+  description,
   hero,
 }: {
   slug: string;
-  title: string;
-  overview: string;
+  name: string;
+  description: string;
   hero: RelatedProject["hero"];
 }) {
-  const summary = plainText(overview);
+  const summary = plainText(description);
   return (
     <li className="project-card">
       <Link href={`/projects/${slug}`}>
@@ -23,7 +23,7 @@ function Card({
           <div className="project-card-placeholder" aria-hidden="true" />
         )}
         <div>
-          <h3>{title}</h3>
+          <h3>{name}</h3>
           {summary ? <p>{summary}</p> : null}
         </div>
       </Link>
@@ -38,8 +38,8 @@ export function ProjectList({ projects }: { projects: PortfolioProject[] }) {
         <Card
           key={project.slug}
           slug={project.slug}
-          title={project.title}
-          overview={project.overview}
+          name={project.name}
+          description={project.description}
           hero={project.hero}
         />
       ))}
