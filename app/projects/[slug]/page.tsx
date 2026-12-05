@@ -18,8 +18,8 @@ export async function generateMetadata({
       return { title: "Project" };
     }
     return {
-      title: project.title,
-      description: plainText(project.overview) || undefined,
+      title: project.name,
+      description: plainText(project.description) || undefined,
     };
   } catch {
     return { title: "Project" };
