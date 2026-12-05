@@ -4,14 +4,10 @@ import { ProjectList } from "@/components/project-list";
 import { PostList } from "@/components/post-list";
 import { SiteHeader } from "@/components/site-header";
 import { EmptyState, ErrorState } from "@/components/status";
-import {
-  errorMessage,
-  getLandingPage,
-  getLatestPosts,
-} from "@/lib/buttercms";
-import { getProjects, ProjectCatalogError } from "@/lib/projects";
+import { errorMessage, getLandingPage, getLatestPosts } from "@/lib/arena";
+import { getProjects } from "@/lib/projects";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function HomePage() {
   const [pageResult, postsResult, projectsResult] = await Promise.allSettled([
@@ -21,9 +17,7 @@ export default async function HomePage() {
   ]);
 
   const pageTitle =
-    pageResult.status === "fulfilled"
-      ? pageResult.value.fields.seo?.title || pageResult.value.name
-      : "Eric Scott";
+    pageResult.status === "fulfilled" ? pageResult.value.name : "Eric Scott";
 
   return (
     <main className="shell">
@@ -38,13 +32,13 @@ export default async function HomePage() {
 
       <section aria-labelledby="landing-heading" className="panel">
         <h2 id="landing-heading" className="section-label">
-          Landing page
+          {pageResult.status === "fulfilled" ? pageResult.value.name : "Channel"}
         </h2>
         {pageResult.status === "fulfilled" ? (
           <LandingPageView page={pageResult.value} />
         ) : (
           <ErrorState
-            title="Could not load the landing page"
+            title="Could not load the Are.na channel"
             message={errorMessage(pageResult.reason)}
           />
         )}
@@ -58,7 +52,7 @@ export default async function HomePage() {
           <PostList posts={postsResult.value.posts} />
         ) : (
           <ErrorState
-            title="Could not load blog posts"
+            title="Could not load Are.na posts"
             message={errorMessage(postsResult.reason)}
           />
         )}
@@ -73,16 +67,6 @@ function ProjectsSection({
   result: PromiseSettledResult<Awaited<ReturnType<typeof getProjects>>>;
 }) {
   if (result.status === "rejected") {
-    if (result.reason instanceof ProjectCatalogError) {
-      return (
-        <>
-          <EmptyState message="Add a Project page type in ButterCMS to publish portfolio work." />
-          <p className="back-link">
-            <Link href="/projects">Project setup</Link>
-          </p>
-        </>
-      );
-    }
     return (
       <ErrorState
         title="Could not load portfolio projects"
@@ -92,7 +76,9 @@ function ProjectsSection({
   }
 
   if (result.value.length === 0) {
-    return <EmptyState message="No portfolio projects have been published yet." />;
+    return (
+      <EmptyState message="Add Are.na channel slugs in ARENA_PROJECT_CHANNELS to publish projects." />
+    );
   }
 
   return (
