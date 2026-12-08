@@ -103,7 +103,10 @@ img {
 .image-scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-x: none;
+  scrollbar-gutter: stable both-edges;
   scroll-snap-type: y mandatory;
   padding: 18vh 0;
 }
@@ -112,32 +115,36 @@ img {
   scroll-snap-align: center;
   min-height: 46vh;
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) 16rem;
+  grid-template-columns: minmax(0, 1fr) 40vw minmax(0, 1fr);
   align-items: center;
-  gap: 1rem;
+  gap: clamp(0.35rem, 1vw, 1rem);
   padding: 1.25rem;
+  overflow-x: clip;
 }
 
 .image-row .meta {
-  opacity: 0;
+  visibility: hidden;
 }
 
 .image-row.is-center .meta {
-  opacity: 1;
+  visibility: visible;
 }
 
-.image-row:not(.is-center) .image-frame img {
-  filter: blur(9px);
+.image-frame {
+  height: 320px;
 }
 
 .image-frame img,
 .image-empty {
-  width: min(100%, 560px);
-  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+}
+
+.image-frame img {
+  object-fit: contain;
 }
 
 .image-empty {
-  height: 180px;
   background: color-mix(in srgb, var(--color) 18%, var(--paper));
 }
 
@@ -152,7 +159,7 @@ img {
 
 .stage-year {
   margin: 0;
-  justify-self: end;
+  justify-self: start;
   color: var(--color);
 }
 
@@ -165,6 +172,7 @@ img {
   font-style: normal;
   line-height: 1.35;
   color: var(--color);
+  overflow-wrap: anywhere;
 }
 
 .stage-caption span {
@@ -177,34 +185,50 @@ img {
   padding: 1.4rem 0 2rem;
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
 }
 
-.work-list button {
+.work-list a,
+.project-heading {
+  --year-gutter: clamp(3.25rem, 17vw, 11rem);
   width: 100%;
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: 1.6rem;
+  grid-template-columns: var(--year-gutter) minmax(0, 1fr) var(--year-gutter);
   align-items: center;
+  text-align: left;
+}
+
+.work-list a {
   padding: 0.08rem 1.6rem;
   border: 0;
   background: transparent;
   color: var(--color);
-  text-align: left;
+  text-decoration: none;
 }
 
-.work-list button[data-active="true"] {
+.work-list a[data-active="true"] {
   background: var(--color);
   color: var(--paper);
 }
 
-.work-list .work-name {
+.image-frame:focus-visible,
+.work-list a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.work-list .work-name,
+.project-title {
   font-family: "Gill Sans", "Gill Sans MT", "GillSans", sans-serif;
-  font-size: 96pt;
+  font-size: min(64pt, 10vw);
   font-weight: 700;
   font-style: normal;
   line-height: 0.95;
   letter-spacing: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .contact-view {
@@ -217,6 +241,71 @@ img {
 .contact-view .work-name {
   margin: 0;
   color: var(--color);
+}
+
+.project-page {
+  height: 100dvh;
+  overflow: hidden auto;
+  background: var(--paper);
+}
+
+.project-nav {
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.project-page a {
+  color: inherit;
+}
+
+.project-intro,
+.project-text-row,
+.project-block-copy {
+  padding: clamp(1.5rem, 5vw, 4rem) 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.project-title {
+  margin: 0;
+}
+
+.project-heading {
+  max-width: 1120px;
+  margin-inline: auto;
+}
+
+.project-intro > p,
+.project-text-row > p,
+.project-block-copy {
+  white-space: pre-wrap;
+}
+
+.project-intro > p,
+.project-text-row > p {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.project-intro > p,
+.project-text-row > p + p {
+  margin-top: 1rem;
+}
+
+.project-text-row {
+  font-size: 24pt;
+}
+
+.project-blocks,
+.project-blocks figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-photo {
+  width: 100%;
+  height: auto;
 }
 
 @media (max-width: 800px) {
@@ -235,22 +324,23 @@ img {
   }
 
   .image-row {
-    grid-template-columns: max-content minmax(0, 1fr);
     min-height: 52vh;
     padding: 1rem 0.8rem;
   }
 
+  .stage-year,
+  .work-year {
+    font-size: min(48pt, 7vw);
+  }
+
   .image-row .stage-caption {
-    grid-column: 2;
-    max-width: none;
+    grid-column: 1 / -1;
+    justify-self: center;
+    text-align: center;
+    max-width: 24rem;
   }
 
-  .stage-year {
-    justify-self: start;
-  }
-
-  .work-list button {
-    column-gap: 0.8rem;
+  .work-list a {
     padding: 0.12rem 0.8rem;
   }
 }

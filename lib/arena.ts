@@ -23,6 +23,8 @@ export interface ImageVersion {
 export interface ArenaImage {
   alt_text: string | null;
   src: string;
+  width?: number | null;
+  height?: number | null;
   large?: ImageVersion;
   medium?: ImageVersion;
 }
@@ -46,6 +48,14 @@ export interface ArenaContent {
   content?: MarkdownContent | null;
   image?: ArenaImage | null;
   source?: ArenaSource | null;
+  owner?: { slug?: string };
+  attachment?: { url: string; filename?: string | null } | null;
+  embed?: {
+    url?: string | null;
+    title?: string | null;
+    source_url?: string | null;
+    thumbnail_url?: string | null;
+  } | null;
   created_at: string;
   user?: ArenaUser | null;
 }

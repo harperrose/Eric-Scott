@@ -66,6 +66,13 @@ export interface HomeProject {
   slides: HomeSlide[];
 }
 
+export interface ChannelProject {
+  name: string;
+  year: string;
+  description: string;
+  blocks: ArenaContent[];
+}
+
 function displayName(title: string) {
   const stripped = title.replace(/^Eric Daniel:\s*/i, "").trim();
   return stripped || title;
@@ -223,9 +230,44 @@ export async function getProjects(): Promise<PortfolioProject[]> {
   }));
 }
 
-export async function getProject(slug: string): Promise<PortfolioProject | null> {
-  const projects = await getProjects();
-  return projects.find((project) => project.slug === slug) ?? null;
+async function getProjectBlocks(slug: string): Promise<ArenaContent[]> {
+  const options = { per: 100, sort: "position_desc" };
+  const first = await getChannelContents(slug, options);
+  const blocks = [...first.data];
+  const totalPages = Math.ceil(first.meta.total_count / options.per);
+
+  for (let page = 2; page <= totalPages; page++) {
+    const contents = await getChannelContents(slug, { ...options, page });
+    blocks.push(...contents.data);
+    if (!contents.meta.has_more_pages) {
+      break;
+    }
+  }
+  return blocks;
+}
+
+export async function getProject(slug: string): Promise<ChannelProject | null> {
+  const slugs = await projectChannelSlugs();
+  if (!slugs.includes(slug)) {
+    return null;
+  }
+
+  try {
+    const [channel, blocks] = await Promise.all([getChannel(slug), getProjectBlocks(slug)]);
+    const description = markedYear(channel.description?.plain ?? "", { preserveLineBreaks: true });
+    const firstImage = blocks.find((block) => imageUrl(block));
+    return {
+      name: displayName(channel.title),
+      year: description.year || markedYear(firstImage?.description?.plain ?? "").year,
+      description: description.text,
+      blocks,
+    };
+  } catch (error) {
+    if (error instanceof ArenaError && error.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export { plainText };
