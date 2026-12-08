@@ -1,12 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { HomeProject } from "@/lib/projects";
-import { centerIndex } from "@/lib/year-mark";
+import { centerIndex, PLACEHOLDER_YEAR } from "@/lib/year-mark";
 
 type View = "image" | "list" | "contact";
 
-type Slide = HomeProject["slides"][number] & { name: string };
+type Slide = HomeProject["slides"][number] & { name: string; slug: string };
+
+function projectHref(slug: string) {
+  return `/projects/${encodeURIComponent(slug)}`;
+}
 
 export function Portfolio({
   initialView = "image",
@@ -21,7 +26,7 @@ export function Portfolio({
   const [center, setCenter] = useState(0);
 
   const slides: Slide[] = projects.flatMap((project) =>
-    project.slides.map((slide) => ({ ...slide, name: project.name })),
+    project.slides.map((slide) => ({ ...slide, name: project.name, slug: project.slug })),
   );
 
   useEffect(() => {
@@ -96,14 +101,21 @@ export function Portfolio({
                 className={focused ? "image-row is-center" : "image-row"}
                 aria-label={focused ? slide.name : undefined}
               >
-                <p className="stage-year meta">{slide.year}</p>
-                <div className="image-frame">
+                <p className="stage-year meta" title={slide.year ? undefined : "Placeholder year"}>
+                  {slide.year || PLACEHOLDER_YEAR}
+                </p>
+                <Link
+                  className="image-frame"
+                  href={projectHref(slide.slug)}
+                  aria-label={`Open ${slide.name}`}
+                  prefetch={false}
+                >
                   {slide.image ? (
                     <img src={slide.image} alt={focused ? slide.alt || slide.name : ""} />
                   ) : (
                     <div className="image-empty" />
                   )}
-                </div>
+                </Link>
                 <p className="stage-caption meta">
                   {slide.caption ? <span>{slide.caption}</span> : null}
                 </p>
@@ -117,16 +129,18 @@ export function Portfolio({
         <ol className="work-list">
           {projects.map((project, index) => (
             <li key={project.slug}>
-              <button
-                type="button"
+              <Link
+                href={projectHref(project.slug)}
+                prefetch={false}
                 data-active={selected === index ? "true" : "false"}
                 onMouseEnter={() => setSelected(index)}
                 onFocus={() => setSelected(index)}
-                onClick={() => setSelected(index)}
               >
-                <span className="work-year">{project.year}</span>
+                <span className="work-year" title={project.year ? undefined : "Placeholder year"}>
+                  {project.year || PLACEHOLDER_YEAR}
+                </span>
                 <span className="work-name">{project.name}</span>
-              </button>
+              </Link>
             </li>
           ))}
         </ol>
