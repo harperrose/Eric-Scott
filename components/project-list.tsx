@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { PortfolioProject, RelatedProject } from "@/lib/projects";
-import { plainText } from "@/lib/projects";
+import { plainText } from "@/lib/arena";
 
 function Card({
   slug,
