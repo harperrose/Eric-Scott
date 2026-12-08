@@ -13,19 +13,14 @@ There is no CMS admin panel in this repository. Editing happens in the ButterCMS
 
 Open [http://localhost:3000](http://localhost:3000). The home page lists blog posts with `butter.post.list()` and loads the single page `landing-page` with `butter.page.retrieve('*', 'landing-page')`. The read token comes from `BUTTER_CMS_API_TOKEN`. Project pages live at `/projects` and `/projects/[slug]`. `.env` is gitignored.
 
-## Portfolio projects
+## Project pages
 
-Projects are ButterCMS pages of type `project`. Page types are created in the dashboard; this read token cannot create the schema. Add a Page Type named **Project** with:
+Projects are a category of their own, separate from blog posts. Each project page has a name, a description, a hero image, and an image gallery. The site ships three of these pages, with images in `public/images/projects/`:
 
-| Field | API slug | Type |
-| --- | --- | --- |
-| Title | `title` | Short text |
-| Hero image | `hero_image` | Media |
-| Overview | `overview` | Long text |
-| Body | `body` | WYSIWYG |
-| Gallery | `gallery` | Repeater with an `image` media field. `caption` is optional. |
-| Related projects | `related_projects` | One-to-many reference to other Project pages |
+- Cedar porch — `/projects/cedar-porch`
+- Shop bench — `/projects/shop-bench`
+- Garden path — `/projects/garden-path`
 
-Publish a page for each project. The site lists them and renders the hero, title, overview, body, gallery, and related projects.
+Pages published in ButterCMS under the page type `project` are listed beside these. Map `title` to the name, `overview` to the description, `hero_image` to the hero, and a `gallery` repeater (an `image` field, optional `caption`) to the gallery.
 
 Node.js 20 or newer is required by the ButterCMS SDK.

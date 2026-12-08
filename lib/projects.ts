@@ -1,14 +1,16 @@
 import type { Butter as ButterTypes } from "buttercms";
 import { getButterClient } from "./buttercms";
+import { PROJECT_CATALOG } from "./project-catalog";
 
 /**
- * Portfolio projects are ButterCMS pages of type `project`.
+ * Portfolio projects are their own category, separate from blog posts.
+ * The site ships a local catalog (name, description, hero, gallery).
+ * ButterCMS pages of type `project` are merged in when that page type exists.
  *
- * Create that page type in the dashboard (the Write API cannot create schemas)
- * with these fields:
- * - title — short text
+ * Suggested dashboard fields, mapped onto name and description:
+ * - title — short text (used as the name)
  * - hero_image — media
- * - overview — long text
+ * - overview — long text (used as the description)
  * - body — WYSIWYG
  * - gallery — repeater with an image media field (caption optional)
  * - related_projects — one-to-many reference to other Project pages
@@ -36,18 +38,18 @@ export interface GalleryImage extends MediaAsset {
 
 export interface RelatedProject {
   slug: string;
-  title: string;
-  overview: string;
+  name: string;
+  description: string;
   hero: MediaAsset | null;
 }
 
 export interface PortfolioProject {
   slug: string;
-  title: string;
-  overview: string;
-  body: string;
+  name: string;
+  description: string;
   hero: MediaAsset | null;
   gallery: GalleryImage[];
+  body: string;
   related: RelatedProject[];
 }
 
@@ -155,7 +157,7 @@ function slugFromReference(value: string) {
 function asRelatedItem(value: unknown): RelatedProject | null {
   if (typeof value === "string") {
     const slug = slugFromReference(value);
-    return slug ? { slug, title: slug, overview: "", hero: null } : null;
+    return slug ? { slug, name: slug, description: "", hero: null } : null;
   }
   if (!value || typeof value !== "object") {
     return null;
@@ -171,8 +173,10 @@ function asRelatedItem(value: unknown): RelatedProject | null {
       : record;
   return {
     slug,
-    title: firstField(fields, ["title"]) || asText(record.name) || slug,
-    overview: plainText(firstField(fields, ["overview", "overview_text", "summary"])),
+    name: firstField(fields, ["title", "name"]) || asText(record.name) || slug,
+    description: plainText(
+      firstField(fields, ["overview", "overview_text", "description", "summary"]),
+    ),
     hero: asMedia(fields.hero_image),
   };
 }
@@ -194,13 +198,18 @@ export function asRelated(value: unknown, currentSlug?: string): RelatedProject[
 
 export function normalizeProject(page: ProjectPage): PortfolioProject {
   const fields = page.fields ?? {};
-  const overview = firstField(fields, ["overview", "overview_text", "summary"]);
+  const overview = firstField(fields, [
+    "overview",
+    "overview_text",
+    "description",
+    "summary",
+  ]);
   const body = firstField(fields, ["body", "body_text"]);
   return {
     slug: page.slug,
-    title: firstField(fields, ["title"]) || page.name,
-    overview,
-    body,
+    name: firstField(fields, ["title", "name"]) || page.name,
+    description: plainText(overview) || plainText(body),
+    body: overview ? body : "",
     hero: asMedia(firstValue(fields, ["hero_image", "hero"])),
     gallery: asGallery(firstValue(fields, ["gallery", "image_gallery", "images"])),
     related: asRelated(
@@ -227,16 +236,25 @@ export async function getProjects(): Promise<PortfolioProject[]> {
     if (!response.data?.data) {
       throw new Error("Failed to load portfolio projects from ButterCMS.");
     }
-    return response.data.data.map(normalizeProject);
+    return mergeProjects(response.data.data.map(normalizeProject));
   } catch (error) {
     if (isMissingType(error)) {
-      throw missingProjectType();
+      return PROJECT_CATALOG;
     }
     throw error;
   }
 }
 
+function mergeProjects(remote: PortfolioProject[]): PortfolioProject[] {
+  const slugs = new Set(remote.map((project) => project.slug));
+  return [...remote, ...PROJECT_CATALOG.filter((project) => !slugs.has(project.slug))];
+}
+
 export async function getProject(slug: string): Promise<PortfolioProject | null> {
+  const local = PROJECT_CATALOG.find((project) => project.slug === slug);
+  if (local) {
+    return local;
+  }
   const butter = getButterClient();
   try {
     const response = await butter.page.retrieve<ProjectFields>(

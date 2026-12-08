@@ -22,10 +22,10 @@ export function ProjectView({ project }: { project: PortfolioProject }) {
           alt={project.hero.alt || ""}
         />
       ) : null}
-      <h1 className="project-title">{project.title}</h1>
-      {project.overview ? (
+      <h1 className="project-title">{project.name}</h1>
+      {project.description ? (
         <div className="project-overview">
-          <RichText value={project.overview} />
+          <RichText value={project.description} />
         </div>
       ) : null}
       {project.body ? (
