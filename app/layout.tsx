@@ -1,9 +1,21 @@
 import type { Metadata } from "next";
+import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 
+const sans = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
+const display = Newsreader({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-display",
+});
+
 export const metadata: Metadata = {
-  title: "Eric Scott",
-  description: "Portfolio site with content from Are.na.",
+  title: "Eric Daniel",
+  description: "Portfolio of Eric Daniel.",
 };
 
 export default function RootLayout({
@@ -13,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${sans.className} ${display.variable}`}>{children}</body>
     </html>
   );
 }

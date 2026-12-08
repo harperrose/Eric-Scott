@@ -21,7 +21,7 @@ Open [http://localhost:3000](http://localhost:3000). Public channels load withou
 | `ARENA_PROJECT_CHANNELS` | `eric-daniel-misc,eric-daniel-new-balance,eric-daniel-sheetz` | One project page per channel slug |
 | `ARENA_PROJECTS_CHANNEL` | unset | A channel whose contents are the project channels. When this is set, it is used instead of the comma-separated list |
 
-A project channel uses its title as the name and its description as the description. The first image in the channel is the hero on the home page and on the project page. The remaining images are the gallery. Project pages live at `/projects` and `/projects/[slug]`.
+A project channel uses its title as the name. Put the year in the description as `{1992}`; that year stays on the left in the image and list views, and the rest of the description is the caption. On the image view, scrolling moves between rows and only the centered row shows its year and caption. The first image in the channel is that row’s image.
 
 The default project channels are:
 

@@ -3,10 +3,10 @@ import {
   getChannel,
   getChannelContents,
   imageUrl,
-  markdownHtml,
   plainText,
   type ArenaContent,
 } from "./arena";
+import { markedYear } from "./year-mark";
 
 /**
  * A project page is an Are.na channel.
@@ -16,6 +16,7 @@ import {
  * Set ARENA_PROJECTS_CHANNEL to a channel whose contents are those project
  * channels, or ARENA_PROJECT_CHANNELS to a comma-separated list of slugs.
  * The first image in each channel, in the order Are.na shows it, is the hero.
+ * A `{1992}` marker in the channel or block description is the year shown on the left.
  */
 export const DEFAULT_PROJECT_CHANNELS = [
   "eric-daniel-misc",
@@ -41,11 +42,33 @@ export interface RelatedProject {
 export interface PortfolioProject {
   slug: string;
   name: string;
+  year: string;
   description: string;
   hero: MediaAsset | null;
   gallery: GalleryImage[];
   body: string;
   related: RelatedProject[];
+  slides: HomeSlide[];
+}
+
+export interface HomeSlide {
+  id: string;
+  year: string;
+  caption: string;
+  image: string | null;
+  alt: string;
+}
+
+export interface HomeProject {
+  slug: string;
+  name: string;
+  year: string;
+  slides: HomeSlide[];
+}
+
+function displayName(title: string) {
+  const stripped = title.replace(/^Eric Daniel:\s*/i, "").trim();
+  return stripped || title;
 }
 
 export async function projectChannelSlugs() {
@@ -100,10 +123,13 @@ async function loadProject(slug: string): Promise<PortfolioProject> {
     const images = projectImages(contents.data);
     const [heroBlock, ...galleryBlocks] = images;
     const heroUrl = heroBlock ? imageUrl(heroBlock) : null;
-    const channelDescription = markdownHtml(channel.description);
+    const channelMarked = markedYear(plainText(channel.description?.plain || ""));
+    const channelDescription = channelMarked.text;
+    const slides = homeSlides(channel.slug, channelMarked, images);
     return {
       slug: channel.slug,
-      name: channel.title,
+      name: displayName(channel.title),
+      year: channelMarked.year || slides[0]?.year || "",
       description: channelDescription || (heroBlock ? caption(heroBlock) : ""),
       hero: heroUrl
         ? {
@@ -126,6 +152,7 @@ async function loadProject(slug: string): Promise<PortfolioProject> {
       }),
       body: "",
       related: [],
+      slides,
     };
   } catch (error) {
     if (error instanceof ArenaError && error.status === 404) {
@@ -133,6 +160,49 @@ async function loadProject(slug: string): Promise<PortfolioProject> {
     }
     throw error;
   }
+}
+
+function homeSlides(
+  slug: string,
+  channelMarked: { year: string; text: string },
+  images: ArenaContent[],
+): HomeSlide[] {
+  if (images.length === 0) {
+    return [
+      {
+        id: slug,
+        year: channelMarked.year,
+        caption: channelMarked.text,
+        image: null,
+        alt: "",
+      },
+    ];
+  }
+  return images.flatMap((block) => {
+    const url = imageUrl(block);
+    if (!url) {
+      return [];
+    }
+    const blockMarked = markedYear(plainText(block.description?.plain || ""));
+    return [
+      {
+        id: `${slug}-${block.id}`,
+        year: blockMarked.year || channelMarked.year,
+        caption: blockMarked.text || channelMarked.text,
+        image: url,
+        alt: block.image?.alt_text || blockMarked.text || channelMarked.text,
+      },
+    ];
+  });
+}
+
+export async function getHomeProjects(): Promise<HomeProject[]> {
+  const projects = await getProjects();
+  return [...projects].sort((a, b) => {
+    const ay = Number(a.year) || Number.POSITIVE_INFINITY;
+    const by = Number(b.year) || Number.POSITIVE_INFINITY;
+    return ay - by;
+  });
 }
 
 function asRelated(project: PortfolioProject): RelatedProject {
