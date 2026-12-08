@@ -15,7 +15,13 @@ import {
  *
  * Set ARENA_PROJECTS_CHANNEL to a channel whose contents are those project
  * channels, or ARENA_PROJECT_CHANNELS to a comma-separated list of slugs.
+ * The first image in each channel, in the order Are.na shows it, is the hero.
  */
+export const DEFAULT_PROJECT_CHANNELS = [
+  "eric-daniel-misc",
+  "eric-daniel-new-balance",
+  "eric-daniel-sheetz",
+] as const;
 export interface MediaAsset {
   url: string;
   alt: string;
@@ -57,7 +63,9 @@ export async function projectChannelSlugs() {
 
   const configured = process.env.ARENA_PROJECT_CHANNELS?.trim();
   const raw =
-    configured && configured.length > 0 ? configured : "chairs,houses,windows";
+    configured && configured.length > 0
+      ? configured
+      : DEFAULT_PROJECT_CHANNELS.join(",");
   return raw
     .split(",")
     .map((slug) => slug.trim())
@@ -80,10 +88,6 @@ function caption(block: ArenaContent) {
 }
 
 function projectImages(blocks: ArenaContent[]) {
-  const images = blocks.filter((block) => block.type === "Image" && imageUrl(block));
-  if (images.length > 0) {
-    return images;
-  }
   return blocks.filter((block) => imageUrl(block));
 }
 
@@ -91,7 +95,7 @@ async function loadProject(slug: string): Promise<PortfolioProject> {
   try {
     const [channel, contents] = await Promise.all([
       getChannel(slug),
-      getChannelContents(slug, { per: 24, sort: "position_asc" }),
+      getChannelContents(slug, { per: 24, sort: "position_desc" }),
     ]);
     const images = projectImages(contents.data);
     const [heroBlock, ...galleryBlocks] = images;

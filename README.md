@@ -18,9 +18,15 @@ Open [http://localhost:3000](http://localhost:3000). Public channels load withou
 | --- | --- | --- |
 | `ARENA_LANDING_CHANNEL` | `about-are-na` | Channel title, description, and the first page of blocks |
 | `ARENA_POSTS_CHANNEL` | `are-na-blog` | Latest blocks: title, description, image, author, and date |
-| `ARENA_PROJECT_CHANNELS` | `chairs,houses,windows` | One project page per channel slug |
+| `ARENA_PROJECT_CHANNELS` | `eric-daniel-misc,eric-daniel-new-balance,eric-daniel-sheetz` | One project page per channel slug |
 | `ARENA_PROJECTS_CHANNEL` | unset | A channel whose contents are the project channels. When this is set, it is used instead of the comma-separated list |
 
-A project channel uses its title as the name and its description as the description. The first image block is the hero. The rest of the image blocks are the gallery. Project pages live at `/projects` and `/projects/[slug]`.
+A project channel uses its title as the name and its description as the description. The first image in the channel is the hero on the home page and on the project page. The remaining images are the gallery. Project pages live at `/projects` and `/projects/[slug]`.
+
+The default project channels are:
+
+- [Eric Daniel: Misc.](https://www.are.na/harper-daniel/eric-daniel-misc)
+- [Eric Daniel: New Balance](https://www.are.na/harper-daniel/eric-daniel-new-balance)
+- [Eric Daniel: Sheetz](https://www.are.na/harper-daniel/eric-daniel-sheetz)
 
 The reader requests one page of contents per channel (up to 24 blocks) and revalidates every five minutes.
