@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { PortfolioNav, portfolioHref, type PortfolioView } from "@/components/portfolio-nav";
 import type { HomeProject } from "@/lib/projects";
 import { centerIndex, PLACEHOLDER_YEAR } from "@/lib/year-mark";
-
-type View = "image" | "list" | "contact";
 
 type Slide = HomeProject["slides"][number] & { name: string; slug: string };
 
@@ -17,10 +16,10 @@ export function Portfolio({
   initialView = "image",
   projects,
 }: {
-  initialView?: View;
+  initialView?: PortfolioView;
   projects: HomeProject[];
 }) {
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState(initialView);
   const [selected, setSelected] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [center, setCenter] = useState(0);
@@ -34,61 +33,30 @@ export function Portfolio({
     if (!root || view !== "image") {
       return;
     }
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
     const update = () => {
-      const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
       const viewportMid = root.getBoundingClientRect().top + root.clientHeight / 2;
-      const mids = rows.map((row) => {
-        const rect = row.getBoundingClientRect();
-        return rect.top + rect.height / 2;
-      });
-      setCenter(centerIndex(mids, viewportMid));
+      setCenter(centerIndex(rows.map((row) => row.getBoundingClientRect()), viewportMid));
     };
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    rows.forEach((row) => observer.observe(row));
     update();
     root.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
     return () => {
       root.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      observer.disconnect();
     };
-  }, [view, slides.length]);
+  }, [view, projects]);
 
-  function choose(next: View) {
+  function choose(next: PortfolioView) {
     setView(next);
-    const query = next === "image" ? "/" : `/?view=${next}`;
-    window.history.replaceState(null, "", query);
+    window.history.replaceState(null, "", portfolioHref(next));
   }
 
   return (
     <main className="frame">
-      <header className="bar">
-        <div className="switch" role="group" aria-label="View">
-          <button
-            type="button"
-            aria-pressed={view === "image"}
-            onClick={() => choose("image")}
-          >
-            Image
-          </button>
-          <button
-            type="button"
-            aria-pressed={view === "list"}
-            onClick={() => choose("list")}
-          >
-            List
-          </button>
-        </div>
-        <button type="button" className="brand" onClick={() => choose("image")}>
-          Eric Daniel
-        </button>
-        <button
-          type="button"
-          className="contact"
-          aria-pressed={view === "contact"}
-          onClick={() => choose("contact")}
-        >
-          Contact
-        </button>
-      </header>
+      <PortfolioNav view={view} onViewChange={choose} />
 
       {view === "image" ? (
         <div className="image-scroll" ref={scrollerRef}>
@@ -111,7 +79,12 @@ export function Portfolio({
                   prefetch={false}
                 >
                   {slide.image ? (
-                    <img src={slide.image} alt={focused ? slide.alt || slide.name : ""} />
+                    <img
+                      src={slide.image}
+                      alt={focused ? slide.alt || slide.name : ""}
+                      width={slide.width}
+                      height={slide.height}
+                    />
                   ) : (
                     <div className="image-empty" />
                   )}
