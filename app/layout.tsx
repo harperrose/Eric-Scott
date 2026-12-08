@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Radley } from "next/font/google";
 import "./globals.css";
 
-const sans = Inter({
+const radley = Radley({
+  weight: "400",
+  style: "italic",
   subsets: ["latin"],
-  weight: ["400", "500"],
-});
-
-const display = Newsreader({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-display",
+  variable: "--font-radley",
 });
 
 export const metadata: Metadata = {
@@ -25,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${sans.className} ${display.variable}`}>{children}</body>
+      <body className={radley.variable}>{children}</body>
     </html>
   );
 }
