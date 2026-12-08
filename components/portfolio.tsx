@@ -33,23 +33,21 @@ export function Portfolio({
     if (!root || view !== "image") {
       return;
     }
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
     const update = () => {
-      const rows = [...root.querySelectorAll<HTMLElement>("[data-row]")];
       const viewportMid = root.getBoundingClientRect().top + root.clientHeight / 2;
-      const mids = rows.map((row) => {
-        const rect = row.getBoundingClientRect();
-        return rect.top + rect.height / 2;
-      });
-      setCenter(centerIndex(mids, viewportMid));
+      setCenter(centerIndex(rows.map((row) => row.getBoundingClientRect()), viewportMid));
     };
+    const observer = new ResizeObserver(update);
+    observer.observe(root);
+    rows.forEach((row) => observer.observe(row));
     update();
     root.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
     return () => {
       root.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      observer.disconnect();
     };
-  }, [view, slides.length]);
+  }, [view, projects]);
 
   function choose(next: PortfolioView) {
     setView(next);
@@ -81,7 +79,12 @@ export function Portfolio({
                   prefetch={false}
                 >
                   {slide.image ? (
-                    <img src={slide.image} alt={focused ? slide.alt || slide.name : ""} />
+                    <img
+                      src={slide.image}
+                      alt={focused ? slide.alt || slide.name : ""}
+                      width={slide.width}
+                      height={slide.height}
+                    />
                   ) : (
                     <div className="image-empty" />
                   )}

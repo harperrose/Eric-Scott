@@ -57,6 +57,8 @@ export interface HomeSlide {
   caption: string;
   image: string | null;
   alt: string;
+  width?: number;
+  height?: number;
 }
 
 export interface HomeProject {
@@ -198,6 +200,8 @@ function homeSlides(
         caption: blockMarked.text || channelMarked.text,
         image: url,
         alt: block.image?.alt_text || blockMarked.text || channelMarked.text,
+        width: block.image?.width ?? undefined,
+        height: block.image?.height ?? undefined,
       },
     ];
   });
