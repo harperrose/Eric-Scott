@@ -72,6 +72,7 @@ export interface ArenaList<T> {
   data: T[];
   meta: {
     current_page: number;
+    next_page?: number | null;
     total_count: number;
     has_more_pages: boolean;
   };
@@ -160,6 +161,30 @@ export function getChannelContents(
   return arenaGet<ArenaList<ArenaContent>>(
     `/channels/${encodeURIComponent(slug)}/contents?${params.toString()}`,
   );
+}
+
+export function getUserContents(user: string, page: number, type?: "Channel") {
+  const query = new URLSearchParams({ per: "100", page: String(page) });
+  if (type) query.set("type", type);
+  return arenaGet<ArenaList<ArenaContent>>(
+    `/users/${encodeURIComponent(user)}/contents?${query}`,
+  );
+}
+
+export async function collectContents(
+  loadPage: (page: number) => Promise<ArenaList<ArenaContent>>,
+) {
+  const items = new Map<string, ArenaContent>();
+  let page = 1;
+  for (;;) {
+    const { data, meta } = await loadPage(page);
+    for (const item of data) items.set(`${item.type}:${item.id}`, item);
+    if (!meta.has_more_pages) break;
+    const next = meta.next_page ?? page + 1;
+    if (next <= page || data.length === 0) break;
+    page = next;
+  }
+  return [...items.values()];
 }
 
 export function imageUrl(
