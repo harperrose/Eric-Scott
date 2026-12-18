@@ -1,7 +1,9 @@
 import {
   ArenaError,
+  collectContents,
   getChannel,
   getChannelContents,
+  getUserContents,
   imageUrl,
   plainText,
   type ArenaContent,
@@ -13,16 +15,12 @@ import { markedYear } from "./year-mark";
  * The channel title is the name, the channel description is the description,
  * the first image is the hero, and the remaining images are the gallery.
  *
- * Set ARENA_PROJECTS_CHANNEL to a channel whose contents are those project
- * channels, or ARENA_PROJECT_CHANNELS to a comma-separated list of slugs.
+ * The default source is Eric Daniel's account. Set ARENA_PROJECTS_CHANNEL or
+ * ARENA_PROJECT_CHANNELS to use a curated set of projects instead.
  * The first image in each channel, in the order Are.na shows it, is the hero.
  * A `{1992}` marker in the channel or block description is the year shown on the left.
  */
-export const DEFAULT_PROJECT_CHANNELS = [
-  "eric-daniel-misc",
-  "eric-daniel-new-balance",
-  "eric-daniel-sheetz",
-] as const;
+const DEFAULT_ARENA_USER = "eric-daniel";
 export interface MediaAsset {
   url: string;
   alt: string;
@@ -68,6 +66,17 @@ export interface HomeProject {
   slides: HomeSlide[];
 }
 
+export interface HomeWork extends HomeSlide {
+  blockId: number;
+  name: string;
+  categories: string[];
+}
+
+export interface AccountWork {
+  categories: { slug: string; name: string; year: string }[];
+  items: HomeWork[];
+}
+
 export interface ChannelProject {
   name: string;
   year: string;
@@ -80,28 +89,40 @@ function displayName(title: string) {
   return stripped || title;
 }
 
-export async function projectChannelSlugs() {
+function accountUser() {
+  return process.env.ARENA_USER?.trim() || DEFAULT_ARENA_USER;
+}
+
+type ChannelItem = ArenaContent & { slug: string };
+
+function isChannel(item: ArenaContent): item is ChannelItem {
+  return item.type === "Channel" && !!item.slug;
+}
+
+async function accountChannels(user: string) {
+  const contents = await collectContents((page) => getUserContents(user, page, "Channel"));
+  return contents.filter(isChannel);
+}
+
+async function configuredProjectSlugs() {
   const index = process.env.ARENA_PROJECTS_CHANNEL?.trim();
   if (index) {
-    const contents = await getChannelContents(index, {
-      per: 24,
-      sort: "position_asc",
-    });
-    const nested = contents.data
-      .filter((item) => item.type === "Channel" && item.slug)
-      .map((item) => item.slug as string);
+    const contents = await collectContents((page) =>
+      getChannelContents(index, { per: 100, sort: "position_asc", page }),
+    );
+    const nested = contents.filter(isChannel).map((item) => item.slug);
     return nested.length > 0 ? nested : [index];
   }
 
-  const configured = process.env.ARENA_PROJECT_CHANNELS?.trim();
-  const raw =
-    configured && configured.length > 0
-      ? configured
-      : DEFAULT_PROJECT_CHANNELS.join(",");
-  return raw
+  const slugs = (process.env.ARENA_PROJECT_CHANNELS ?? "")
     .split(",")
     .map((slug) => slug.trim())
     .filter(Boolean);
+  return slugs.length ? [...new Set(slugs)] : null;
+}
+
+async function projectChannelSlugs() {
+  return (await configuredProjectSlugs()) ?? (await accountChannels(accountUser())).map((item) => item.slug);
 }
 
 function caption(block: ArenaContent) {
@@ -123,44 +144,19 @@ function projectImages(blocks: ArenaContent[]) {
   return blocks.filter((block) => imageUrl(block));
 }
 
-async function loadProject(slug: string): Promise<PortfolioProject> {
+async function loadHomeProject(slug: string): Promise<HomeProject> {
   try {
     const [channel, contents] = await Promise.all([
       getChannel(slug),
       getChannelContents(slug, { per: 24, sort: "position_desc" }),
     ]);
     const images = projectImages(contents.data);
-    const [heroBlock, ...galleryBlocks] = images;
-    const heroUrl = heroBlock ? imageUrl(heroBlock) : null;
     const channelMarked = markedYear(plainText(channel.description?.plain || ""));
-    const channelDescription = channelMarked.text;
     const slides = homeSlides(channel.slug, channelMarked, images);
     return {
       slug: channel.slug,
       name: displayName(channel.title),
       year: channelMarked.year || slides[0]?.year || "",
-      description: channelDescription || (heroBlock ? caption(heroBlock) : ""),
-      hero: heroUrl
-        ? {
-            url: heroUrl,
-            alt: heroBlock?.image?.alt_text || channel.title,
-          }
-        : null,
-      gallery: galleryBlocks.flatMap((block) => {
-        const url = imageUrl(block);
-        if (!url) {
-          return [];
-        }
-        return [
-          {
-            url,
-            alt: block.image?.alt_text || caption(block) || channel.title,
-            caption: caption(block),
-          },
-        ];
-      }),
-      body: "",
-      related: [],
       slides,
     };
   } catch (error) {
@@ -207,47 +203,65 @@ function homeSlides(
   });
 }
 
-export async function getHomeProjects(): Promise<HomeProject[]> {
-  const projects = await getProjects();
-  return [...projects].sort((a, b) => {
-    const ay = Number(a.year) || Number.POSITIVE_INFINITY;
-    const by = Number(b.year) || Number.POSITIVE_INFINITY;
-    return ay - by;
-  });
-}
-
-function asRelated(project: PortfolioProject): RelatedProject {
-  return {
-    slug: project.slug,
-    name: project.name,
-    description: plainText(project.description),
-    hero: project.hero,
-  };
-}
-
-export async function getProjects(): Promise<PortfolioProject[]> {
-  const slugs = await projectChannelSlugs();
-  const projects = await Promise.all(slugs.map((slug) => loadProject(slug)));
-  return projects.map((project) => ({
-    ...project,
-    related: projects.filter((other) => other.slug !== project.slug).map(asRelated),
-  }));
-}
-
-async function getProjectBlocks(slug: string): Promise<ArenaContent[]> {
-  const options = { per: 100, sort: "position_desc" };
-  const first = await getChannelContents(slug, options);
-  const blocks = [...first.data];
-  const totalPages = Math.ceil(first.meta.total_count / options.per);
-
-  for (let page = 2; page <= totalPages; page++) {
-    const contents = await getChannelContents(slug, { ...options, page });
-    blocks.push(...contents.data);
-    if (!contents.meta.has_more_pages) {
-      break;
-    }
+export async function getHomePortfolio(): Promise<{ projects: HomeProject[]; work?: AccountWork }> {
+  const slugs = await configuredProjectSlugs();
+  if (slugs) {
+    const projects = await Promise.all(slugs.map(loadHomeProject));
+    return {
+      projects: projects.sort((a, b) => (Number(a.year) || Infinity) - (Number(b.year) || Infinity)),
+    };
   }
-  return blocks;
+  return { projects: [], work: await getAccountWork(accountUser()) };
+}
+
+function getProjectBlocks(slug: string) {
+  return collectContents((page) =>
+    getChannelContents(slug, { per: 100, sort: "position_desc", page }),
+  );
+}
+
+async function getAccountWork(user: string): Promise<AccountWork> {
+  const [blocks, channels] = await Promise.all([
+    collectContents((page) => getUserContents(user, page)),
+    accountChannels(user),
+  ]);
+  const channelContents = await Promise.all(channels.map(({ slug }) => getProjectBlocks(slug)));
+  const membership = new Map<number, string[]>();
+
+  channels.forEach(({ slug }, index) => {
+    for (const block of channelContents[index]) {
+      if (block.type === "Channel") continue;
+      const categories = membership.get(block.id) ?? [];
+      categories.push(slug);
+      membership.set(block.id, categories);
+    }
+  });
+
+  return {
+    categories: channels.map(({ slug, title, description }, index) => ({
+      slug,
+      name: displayName(title || slug),
+      year: markedYear(description?.plain ?? "").year ||
+        markedYear(channelContents[index].find((block) => imageUrl(block))?.description?.plain ?? "").year,
+    })),
+    items: blocks.filter((block) => block.type !== "Channel").map((block) => {
+      const marked = markedYear(plainText(block.description?.plain ?? ""));
+      const text = plainText(block.content?.plain ?? "");
+      const name = block.title?.trim() || block.attachment?.filename || text.slice(0, 100) || `Untitled ${block.type.toLowerCase()}`;
+      return {
+        id: `block-${block.id}`,
+        blockId: block.id,
+        name,
+        year: marked.year,
+        caption: marked.text || text || caption(block),
+        categories: membership.get(block.id) ?? [],
+        image: imageUrl(block, "medium"),
+        alt: block.image?.alt_text || name,
+        width: block.image?.width ?? undefined,
+        height: block.image?.height ?? undefined,
+      };
+    }),
+  };
 }
 
 export async function getProject(slug: string): Promise<ChannelProject | null> {
