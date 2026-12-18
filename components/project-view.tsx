@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PortfolioNav } from "@/components/portfolio-nav";
 import { imageUrl, safeUrl, type ArenaContent } from "@/lib/arena";
 import type { ChannelProject } from "@/lib/projects";
 import { PLACEHOLDER_YEAR } from "@/lib/year-mark";
@@ -68,11 +68,8 @@ function BlockRow({ block }: { block: ArenaContent }) {
 export function ProjectView({ project }: { project: ChannelProject }) {
   return (
     <main className="project-page">
-      <nav className="bar project-nav" aria-label="Portfolio views">
-        <Link href="/">Image</Link>
-        <Link href="/?view=list">List</Link>
-      </nav>
-      <article>
+      <PortfolioNav className="project-nav" />
+      <article className="project-content">
         <header className="project-intro">
           <div className="project-heading">
             <span className="work-year" title={project.year ? undefined : "Placeholder year"}>
