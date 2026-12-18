@@ -1,6 +1,6 @@
 import { Portfolio } from "@/components/portfolio";
 import { errorMessage } from "@/lib/arena";
-import { getHomeProjects } from "@/lib/projects";
+import { getHomePortfolio } from "@/lib/projects";
 
 export const revalidate = 300;
 
@@ -12,8 +12,8 @@ export default async function HomePage({
   const { view } = await searchParams;
   const initialView = view === "list" || view === "contact" ? view : "image";
   try {
-    const projects = await getHomeProjects();
-    return <Portfolio initialView={initialView} projects={projects} />;
+    const portfolio = await getHomePortfolio();
+    return <Portfolio initialView={initialView} {...portfolio} />;
   } catch (error) {
     return (
       <main className="frame">
