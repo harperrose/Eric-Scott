@@ -6,19 +6,15 @@ import {
   getUserContents,
   imageUrl,
   plainText,
+  type ArenaChannel,
   type ArenaContent,
 } from "./arena";
 import { markedYear } from "./year-mark";
 
 /**
  * A project page is an Are.na channel.
- * The channel title is the name, the channel description is the description,
- * the first image is the hero, and the remaining images are the gallery.
- *
  * The default source is Eric Daniel's account. Set ARENA_PROJECTS_CHANNEL or
  * ARENA_PROJECT_CHANNELS to use a curated set of projects instead.
- * The first image in each channel, in the order Are.na shows it, is the hero.
- * A `{1992}` marker in the channel or block description is the year shown on the left.
  */
 const DEFAULT_ARENA_USER = "eric-daniel";
 export interface MediaAsset {
@@ -46,34 +42,24 @@ export interface PortfolioProject {
   gallery: GalleryImage[];
   body: string;
   related: RelatedProject[];
-  slides: HomeSlide[];
-}
-
-export interface HomeSlide {
-  id: string;
-  year: string;
-  caption: string;
-  image: string | null;
-  alt: string;
-  width?: number;
-  height?: number;
 }
 
 export interface HomeProject {
   slug: string;
   name: string;
   year: string;
-  slides: HomeSlide[];
+  cover: MediaAsset | null;
 }
 
-export interface HomeWork extends HomeSlide {
+export interface HomeWork {
+  id: string;
   blockId: number;
   name: string;
+  year: string;
   categories: string[];
 }
 
 export interface AccountWork {
-  categories: { slug: string; name: string; year: string }[];
   items: HomeWork[];
 }
 
@@ -139,40 +125,24 @@ export async function projectChannelSlugs() {
   return (await projectChannels()).map(({ slug }) => slug);
 }
 
-function caption(block: ArenaContent) {
-  const plain = plainText(block.description?.plain || "");
-  if (plain) {
-    return plain;
-  }
-  const title = block.title?.trim() || "";
-  if (!title || /\.(jpe?g|png|gif|webp|svg)$/i.test(title)) {
-    return "";
-  }
-  if (/^<a\s/i.test(title)) {
-    return "";
-  }
-  return title;
-}
-
-function projectImages(blocks: ArenaContent[]) {
-  return blocks.filter((block) => imageUrl(block));
+function homeProject(channel: ChannelItem | ArenaChannel, blocks: ArenaContent[]): HomeProject {
+  // Use the first actual Image block in the same order as the project page.
+  const firstImage = blocks.find((block) => block.type === "Image" && imageUrl(block));
+  const url = firstImage && imageUrl(firstImage);
+  const name = displayName(channel.title || channel.slug);
+  return {
+    slug: channel.slug,
+    name,
+    year: markedYear(channel.description?.plain ?? "").year ||
+      markedYear(firstImage?.description?.plain ?? "").year,
+    cover: url ? { url, alt: firstImage?.image?.alt_text || name } : null,
+  };
 }
 
 async function loadHomeProject(slug: string): Promise<HomeProject> {
   try {
-    const [channel, contents] = await Promise.all([
-      getChannel(slug),
-      getChannelContents(slug, { per: 24, sort: "position_desc" }),
-    ]);
-    const images = projectImages(contents.data);
-    const channelMarked = markedYear(plainText(channel.description?.plain || ""));
-    const slides = homeSlides(channel.slug, channelMarked, images);
-    return {
-      slug: channel.slug,
-      name: displayName(channel.title),
-      year: channelMarked.year || slides[0]?.year || "",
-      slides,
-    };
+    const [channel, blocks] = await Promise.all([getChannel(slug), getProjectBlocks(slug)]);
+    return homeProject(channel, blocks);
   } catch (error) {
     if (error instanceof ArenaError && error.status === 404) {
       throw new ArenaError(`Are.na channel “${slug}” was not found.`, 404);
@@ -181,43 +151,12 @@ async function loadHomeProject(slug: string): Promise<HomeProject> {
   }
 }
 
-function homeSlides(
-  slug: string,
-  channelMarked: { year: string; text: string },
-  images: ArenaContent[],
-): HomeSlide[] {
-  if (images.length === 0) {
-    return [
-      {
-        id: slug,
-        year: channelMarked.year,
-        caption: channelMarked.text,
-        image: null,
-        alt: "",
-      },
-    ];
-  }
-  return images.flatMap((block) => {
-    const url = imageUrl(block);
-    if (!url) {
-      return [];
-    }
-    const blockMarked = markedYear(plainText(block.description?.plain || ""));
-    return [
-      {
-        id: `${slug}-${block.id}`,
-        year: blockMarked.year || channelMarked.year,
-        caption: blockMarked.text || channelMarked.text,
-        image: url,
-        alt: block.image?.alt_text || blockMarked.text || channelMarked.text,
-        width: block.image?.width ?? undefined,
-        height: block.image?.height ?? undefined,
-      },
-    ];
-  });
+interface HomePortfolio {
+  projects: HomeProject[];
+  work?: AccountWork;
 }
 
-export async function getHomePortfolio(): Promise<{ projects: HomeProject[]; work?: AccountWork }> {
+export async function getHomePortfolio(): Promise<HomePortfolio> {
   const slugs = await configuredProjectSlugs();
   if (slugs) {
     const projects = await Promise.all(slugs.map(loadHomeProject));
@@ -225,7 +164,7 @@ export async function getHomePortfolio(): Promise<{ projects: HomeProject[]; wor
       projects: projects.sort((a, b) => (Number(a.year) || Infinity) - (Number(b.year) || Infinity)),
     };
   }
-  return { projects: [], work: await getAccountWork(accountUser()) };
+  return getAccountPortfolio(accountUser());
 }
 
 function getProjectBlocks(slug: string) {
@@ -234,7 +173,7 @@ function getProjectBlocks(slug: string) {
   );
 }
 
-async function getAccountWork(user: string): Promise<AccountWork> {
+async function getAccountPortfolio(user: string): Promise<HomePortfolio> {
   const [blocks, channels] = await Promise.all([
     collectContents((page) => getUserContents(user, page)),
     accountChannels(user),
@@ -252,29 +191,20 @@ async function getAccountWork(user: string): Promise<AccountWork> {
   });
 
   return {
-    categories: channels.map(({ slug, title, description }, index) => ({
-      slug,
-      name: displayName(title || slug),
-      year: markedYear(description?.plain ?? "").year ||
-        markedYear(channelContents[index].find((block) => imageUrl(block))?.description?.plain ?? "").year,
-    })),
-    items: blocks.filter((block) => block.type !== "Channel").map((block) => {
-      const marked = markedYear(plainText(block.description?.plain ?? ""));
-      const text = plainText(block.content?.plain ?? "");
-      const name = block.title?.trim() || block.attachment?.filename || text.slice(0, 100) || `Untitled ${block.type.toLowerCase()}`;
-      return {
-        id: `block-${block.id}`,
-        blockId: block.id,
-        name,
-        year: marked.year,
-        caption: marked.text || text || caption(block),
-        categories: membership.get(block.id) ?? [],
-        image: imageUrl(block, "medium"),
-        alt: block.image?.alt_text || name,
-        width: block.image?.width ?? undefined,
-        height: block.image?.height ?? undefined,
-      };
-    }),
+    projects: channels.map((channel, index) => homeProject(channel, channelContents[index])),
+    work: {
+      items: blocks.filter((block) => block.type !== "Channel").map((block) => {
+        const text = plainText(block.content?.plain ?? "");
+        const name = block.title?.trim() || block.attachment?.filename || text.slice(0, 100) || `Untitled ${block.type.toLowerCase()}`;
+        return {
+          id: `block-${block.id}`,
+          blockId: block.id,
+          name,
+          year: markedYear(block.description?.plain ?? "").year,
+          categories: membership.get(block.id) ?? [],
+        };
+      }),
+    },
   };
 }
 

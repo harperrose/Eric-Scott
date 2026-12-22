@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type PortfolioView = "image" | "list" | "contact";
+export type PortfolioView = "image" | "list" | "about" | "contact";
 
 export function portfolioHref(view: PortfolioView) {
   return view === "image" ? "/" : `/?view=${view}`;

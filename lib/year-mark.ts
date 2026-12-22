@@ -15,18 +15,3 @@ export function markedYear(
     text: (preserveLineBreaks ? text : text.replace(/\s+/g, " ")).trim(),
   }
 }
-
-export function centerIndex(rows: { top: number; bottom: number }[], viewportMid: number) {
-  let best = 0
-  let bestDist = Number.POSITIVE_INFINITY
-  for (const [index, { top, bottom }] of rows.entries()) {
-    // Measure to the row's edge so taller rows stay focused as they pass the center.
-    const distance = Math.max(top - viewportMid, viewportMid - bottom, 0)
-    if (distance < bestDist) {
-      bestDist = distance
-      best = index
-    }
-    if (distance === 0) break
-  }
-  return best
-}

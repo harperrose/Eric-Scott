@@ -31,8 +31,10 @@ For a root-path preview, run `npm run build` and serve `out/` with a static file
 | `ARENA_PROJECT_CHANNELS` | unset | Optional curated comma-separated list of project channels instead of the account feed |
 | `ARENA_PROJECTS_CHANNEL` | unset | Optional index channel whose nested channels override both the comma-separated list and account feed |
 
-The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The List view includes all the account’s visible work blocks; the Image view shows items with an image. Channels serve as categories, and work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
+The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The Image view shows one full-height cover per channel: its first Image block in the same order as the project page. Channels without an Image block remain available in the List filters. The List view includes all the account’s visible work blocks; work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
 
-A channel’s project page includes its full contents. Put a year in a block or channel description as `{1992}` to display it on the left. Only the centered row in Image view shows its year and caption. The build follows Are.na’s pagination.
+On the Image view, the year timeline stays visible. Scrolling dismisses the large wordmark, reveals the bottom navigation, and shows the active project’s title above its year. Select a year to jump to its cover, or select a cover or title to open the project. **Big**, **Medium**, and **Small** change the cover scale.
+
+A channel’s project page includes its full contents. Put a year in a channel description or its cover’s description as `{1992}` to label that project on the timeline. Block descriptions can also label individual items in List view. The build follows Are.na’s pagination.
 
 To group project blocks under a subcategory, connect those same blocks to another channel in the portfolio, such as **Process**. The project page shows a **Subcategory** filter for each channel it shares blocks with. **All blocks** still shows the project’s complete contents in channel order. Rebuild and publish `docs/` after changing those connections.

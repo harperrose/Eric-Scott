@@ -42,12 +42,16 @@ img {
 
 .frame {
   width: var(--portfolio-width);
-  height: calc(100vh - 2.8rem);
-  margin: 1.4rem auto;
+  height: 100dvh;
+  margin: 0 auto;
   background: var(--paper);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.frame[data-view="image"] {
+  width: 100%;
 }
 
 .bar {
@@ -133,79 +137,199 @@ img {
   text-align: center;
 }
 
-.image-scroll {
+.project-gallery {
+  --ink: #231f20;
+  position: relative;
   flex: 1;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior-x: none;
-  scrollbar-gutter: stable both-edges;
+  background: color-mix(in srgb, var(--color) 22%, var(--paper));
+  color: var(--ink);
+}
+
+.gallery-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   scroll-snap-type: y mandatory;
-  padding: 18vh 0;
 }
 
-.image-row {
-  scroll-snap-align: center;
-  min-height: 46vh;
+.gallery-scroll[data-single="true"] {
+  /* Even one project needs room to scroll and dismiss the intro. */
+  padding-bottom: 4px;
+  scroll-snap-type: none;
+}
+
+.gallery-slide {
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: var(--paper);
+}
+
+.gallery-slide a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 40vw minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(0.35rem, 1vw, 1rem);
-  padding: 1.25rem;
-  overflow-x: clip;
+  place-items: center;
+  height: 100%;
 }
 
-.image-row .meta {
-  visibility: hidden;
-}
-
-.image-row.is-center .meta {
-  visibility: visible;
-}
-
-.image-frame img {
+.gallery-slide img {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
 
-.image-row:not(.is-center) .image-frame img {
-  filter: blur(9px);
+.project-gallery[data-size="Medium"] .gallery-slide img,
+.project-gallery[data-size="Small"] .gallery-slide img {
+  width: 68%;
+  height: 76dvh;
+  object-fit: contain;
 }
 
-.image-empty {
-  aspect-ratio: 16 / 9;
-  background: color-mix(in srgb, var(--color) 18%, var(--paper));
+.project-gallery[data-size="Small"] .gallery-slide img {
+  width: 40%;
+  height: 56dvh;
 }
 
-.stage-year,
+.gallery-masthead {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.project-gallery[data-intro="true"] .gallery-masthead {
+  opacity: 1;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 55%), transparent);
+}
+
+.gallery-masthead svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  font-size: 156px;
+  font-weight: 900;
+}
+
+.gallery-dock {
+  position: absolute;
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: var(--paper);
+}
+
+.gallery-timeline {
+  position: relative;
+  display: flex;
+  min-height: 1.18rem;
+  border-top: 1px solid var(--color);
+  font-size: 0.61rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-timeline button {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  line-height: 1;
+}
+
+.gallery-timeline button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gallery-timeline button span {
+  display: inline-block;
+  padding: 0.17rem 0.25rem;
+}
+
+.gallery-timeline button[aria-current="true"] span,
+.gallery-timeline button:hover:not(:disabled) span {
+  background: var(--color);
+}
+
+.gallery-project-label {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: var(--marker);
+  transform: translateX(calc(-1 * var(--marker)));
+  max-width: min(16rem, 100%);
+  padding: 0.17rem 0.32rem;
+  background: var(--paper);
+  color: inherit;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.home-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.18rem 0.6rem;
+  padding: 0.12rem 0.28rem;
+  background: var(--paper);
+  color: #231f20;
+  border-bottom: 1px solid currentColor;
+  font-size: 0.65rem;
+}
+
+.home-nav a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-nav a:hover,
+.home-nav a[aria-current="page"],
+.gallery-project-label:hover {
+  text-decoration: underline;
+}
+
+.home-brand {
+  font-size: 1.28rem;
+  line-height: 0.92;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
+
+.home-nav-links,
+.gallery-sizes {
+  display: flex;
+  align-items: center;
+}
+
+.home-nav-links {
+  gap: 0.38rem;
+}
+
+.gallery-sizes button {
+  padding: 0.05rem 0.24rem;
+  border: 0;
+  background: color-mix(in srgb, var(--color) 24%, var(--paper));
+  font-size: inherit;
+}
+
+.gallery-sizes button[aria-pressed="true"] {
+  background: var(--color);
+}
+
 .work-year {
   font-family: var(--font-radley), Radley, serif;
   font-style: italic;
   font-weight: 400;
   font-size: 48pt;
   line-height: 1;
-}
-
-.stage-year {
-  margin: 0;
-  justify-self: start;
-  color: var(--color);
-}
-
-.stage-caption {
-  margin: 0;
-  max-width: 16rem;
-  font-family: "Gill Sans", "Gill Sans MT", "GillSans", sans-serif;
-  font-size: 16pt;
-  font-weight: 400;
-  font-style: normal;
-  line-height: 1.35;
-  color: var(--color);
-  overflow-wrap: anywhere;
-}
-
-.stage-caption span {
-  display: block;
 }
 
 .work-list {
@@ -242,7 +366,7 @@ img {
   color: var(--paper);
 }
 
-.image-frame:focus-visible,
+.gallery-slide a:focus-visible,
 .work-list a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -3px;
@@ -265,6 +389,7 @@ img {
   display: grid;
   place-items: center;
   padding: 3rem 1.5rem;
+  text-align: center;
 }
 
 .contact-view .work-name {
@@ -351,34 +476,12 @@ img {
     --portfolio-width: calc(100% - 1.25rem);
   }
 
-  .frame {
-    margin: 0.6rem auto;
-    height: calc(100vh - 1.2rem);
-  }
-
   .bar {
     padding: 0 0.45rem;
   }
 
-  .image-scroll {
-    padding: 12vh 0;
-  }
-
-  .image-row {
-    min-height: 52vh;
-    padding: 1rem 0.8rem;
-  }
-
-  .stage-year,
   .work-year {
     font-size: min(48pt, 7vw);
-  }
-
-  .image-row .stage-caption {
-    grid-column: 1 / -1;
-    justify-self: center;
-    text-align: center;
-    max-width: 24rem;
   }
 
   .work-list a {
@@ -393,5 +496,11 @@ img {
 
   .switch a {
     padding-inline: 0.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-masthead {
+    transition: none;
   }
 }
