@@ -34,3 +34,5 @@ For a root-path preview, run `npm run build` and serve `out/` with a static file
 The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The List view includes all the account’s visible work blocks; the Image view shows items with an image. Channels serve as categories, and work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
 
 A channel’s project page includes its full contents. Put a year in a block or channel description as `{1992}` to display it on the left. Only the centered row in Image view shows its year and caption. The build follows Are.na’s pagination.
+
+To group project blocks under a subcategory, connect those same blocks to another channel in the portfolio, such as **Process**. The project page shows a **Subcategory** filter for each channel it shares blocks with. **All blocks** still shows the project’s complete contents in channel order. Rebuild and publish `docs/` after changing those connections.

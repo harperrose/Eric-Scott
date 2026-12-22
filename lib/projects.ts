@@ -82,6 +82,13 @@ export interface ChannelProject {
   year: string;
   description: string;
   blocks: ArenaContent[];
+  subcategories: ProjectSubcategory[];
+}
+
+export interface ProjectSubcategory {
+  slug: string;
+  name: string;
+  blockIds: number[];
 }
 
 function displayName(title: string) {
@@ -121,8 +128,15 @@ async function configuredProjectSlugs() {
   return slugs.length ? [...new Set(slugs)] : null;
 }
 
+async function projectChannels() {
+  const slugs = await configuredProjectSlugs();
+  return slugs
+    ? slugs.map((slug) => ({ slug, title: null }))
+    : accountChannels(accountUser());
+}
+
 export async function projectChannelSlugs() {
-  return (await configuredProjectSlugs()) ?? (await accountChannels(accountUser())).map((item) => item.slug);
+  return (await projectChannels()).map(({ slug }) => slug);
 }
 
 function caption(block: ArenaContent) {
@@ -264,9 +278,34 @@ async function getAccountWork(user: string): Promise<AccountWork> {
   };
 }
 
+async function getProjectSubcategories(
+  blocks: ArenaContent[],
+  otherChannels: { slug: string; title: string | null }[],
+): Promise<ProjectSubcategory[]> {
+  const projectIds = new Set(blocks.filter((block) => block.type !== "Channel").map(({ id }) => id));
+  if (!projectIds.size) return [];
+
+  const shared = await Promise.all(otherChannels.map(async ({ slug, title }) => {
+    try {
+      const contents = await getProjectBlocks(slug);
+      const blockIds = contents
+        .filter((block) => block.type !== "Channel" && projectIds.has(block.id))
+        .map(({ id }) => id);
+      if (!blockIds.length) return [];
+      const name = title || (await getChannel(slug)).title;
+      return [{ slug, name: displayName(name), blockIds }];
+    } catch (error) {
+      // Another channel can disappear between discovery and the contents fetch.
+      if (error instanceof ArenaError && error.status === 404) return [];
+      throw error;
+    }
+  }));
+  return shared.flat();
+}
+
 export async function getProject(slug: string): Promise<ChannelProject | null> {
-  const slugs = await projectChannelSlugs();
-  if (!slugs.includes(slug)) {
+  const channels = await projectChannels();
+  if (!channels.some((channel) => channel.slug === slug)) {
     return null;
   }
 
@@ -279,6 +318,7 @@ export async function getProject(slug: string): Promise<ChannelProject | null> {
       year: description.year || markedYear(firstImage?.description?.plain ?? "").year,
       description: description.text,
       blocks,
+      subcategories: await getProjectSubcategories(blocks, channels.filter((other) => other.slug !== slug)),
     };
   } catch (error) {
     if (error instanceof ArenaError && error.status === 404) {
