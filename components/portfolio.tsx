@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { imageSizes, PortfolioNav, portfolioHref, type ImageSize, type PortfolioView } from "@/components/portfolio-nav";
 import { ProjectGallery, projectHref } from "@/components/project-gallery";
@@ -16,10 +17,11 @@ export function Portfolio({
   projects,
   work,
 }: {
-  initialView?: PortfolioView;
+  initialView?: Exclude<PortfolioView, "about">;
   projects: HomeProject[];
   work?: AccountWork;
 }) {
+  const router = useRouter();
   const [view, setView] = useState(initialView);
   const [selected, setSelected] = useState(0);
   const [category, setCategory] = useState(ALL);
@@ -30,14 +32,18 @@ export function Portfolio({
     function syncView() {
       const params = new URLSearchParams(window.location.search);
       const current = params.get("view");
-      setView(current === "list" || current === "contact" || current === "about" ? current : initialView);
+      if (current === "about") {
+        router.replace(portfolioHref("about") + window.location.hash);
+        return;
+      }
+      setView(current === "list" || current === "contact" ? current : initialView);
       setSize(imageSizes.find((option) => option.toLowerCase() === params.get("size")) ?? "Big");
     }
 
     syncView();
     window.addEventListener("popstate", syncView);
     return () => window.removeEventListener("popstate", syncView);
-  }, [initialView]);
+  }, [initialView, router]);
 
   const activeCategory = projects.find(({ slug }) => slug === category);
   const accountItems = useMemo(() => {
@@ -64,6 +70,7 @@ export function Portfolio({
   const gallery = useMemo(() => sortByTimelineYear(projects.filter(({ cover }) => cover)), [projects]);
 
   function choose(next: PortfolioView, nextSize?: ImageSize) {
+    if (next === "about") return;
     if (next === "image" && !nextSize) setGalleryKey((key) => key + 1);
     if (nextSize) setSize(nextSize);
     setView(next);
@@ -131,15 +138,6 @@ export function Portfolio({
           <p className="work-name">Eric Daniel</p>
         </section>
       ) : null}
-
-      {view === "about" && (
-        <section className="contact-view" aria-label="About">
-          <div>
-            <h1 className="work-name">Eric Daniel</h1>
-            <p>Selected work.</p>
-          </div>
-        </section>
-      )}
 
       {view !== "image" && navigation}
     </main>
