@@ -11,6 +11,9 @@ if (existsSync(docs) && !existsSync(marker)) {
   throw new Error("docs/ already exists and is not a generated GitHub Pages export.");
 }
 
+// A Pages refresh must use the current Are.na snapshot, even after a local build.
+rmSync(new URL(".next/cache/fetch-cache/", root), { recursive: true, force: true });
+
 execFileSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
   cwd: fileURLToPath(root),
   env: { ...process.env, PAGES_BASE_PATH: process.env.PAGES_BASE_PATH ?? "/Eric-Scott" },
