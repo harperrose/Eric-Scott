@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HomeNav } from "@/components/home-nav";
-import { portfolioHref, type PortfolioView } from "@/components/portfolio-nav";
-import { ProjectGallery, projectHref, type ImageSize } from "@/components/project-gallery";
+import { imageSizes, PortfolioNav, portfolioHref, type ImageSize, type PortfolioView } from "@/components/portfolio-nav";
+import { ProjectGallery, projectHref } from "@/components/project-gallery";
 import type { AccountWork, HomeProject } from "@/lib/projects";
 import { PLACEHOLDER_YEAR, sortByTimelineYear } from "@/lib/year-mark";
 
@@ -29,8 +28,10 @@ export function Portfolio({
 
   useEffect(() => {
     function syncView() {
-      const current = new URLSearchParams(window.location.search).get("view");
+      const params = new URLSearchParams(window.location.search);
+      const current = params.get("view");
       setView(current === "list" || current === "contact" || current === "about" ? current : initialView);
+      setSize(imageSizes.find((option) => option.toLowerCase() === params.get("size")) ?? "Big");
     }
 
     syncView();
@@ -62,10 +63,11 @@ export function Portfolio({
   }));
   const gallery = useMemo(() => sortByTimelineYear(projects.filter(({ cover }) => cover)), [projects]);
 
-  function choose(next: PortfolioView) {
-    if (next === "image") setGalleryKey((key) => key + 1);
+  function choose(next: PortfolioView, nextSize?: ImageSize) {
+    if (next === "image" && !nextSize) setGalleryKey((key) => key + 1);
+    if (nextSize) setSize(nextSize);
     setView(next);
-    const query = portfolioHref(next).slice(1);
+    const query = portfolioHref(next, nextSize ?? size).slice(1);
     window.history.replaceState(null, "", `${window.location.pathname}${query}`);
   }
 
@@ -74,7 +76,7 @@ export function Portfolio({
     setSelected(0);
   }
 
-  const navigation = <HomeNav view={view} size={size} onView={choose} onSize={setSize} />;
+  const navigation = <PortfolioNav view={view} size={size} onNavigate={choose} />;
 
   return (
     <main className="frame" data-view={view}>

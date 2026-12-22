@@ -37,4 +37,6 @@ On the Image view, the timeline always shows every year from 1998 through 2026, 
 
 A channel’s project page includes its full contents. Put a year in a channel description or its cover’s description as `{1992}` to label that project on the timeline. Block descriptions can also label individual items in List view. The build follows Are.na’s pagination.
 
+Project pages keep the same navigation row at the bottom while the content scrolls. A size link returns to the Image view at the chosen size. List view remains available at `/?view=list`.
+
 To group project blocks under a subcategory, connect those same blocks to another channel in the portfolio, such as **Process**. The project page shows a **Subcategory** filter for each channel it shares blocks with. **All blocks** still shows the project’s complete contents in channel order. Rebuild and publish `docs/` after changing those connections.

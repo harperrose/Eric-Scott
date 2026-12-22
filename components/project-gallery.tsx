@@ -2,11 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { ImageSize } from "@/components/portfolio-nav";
 import type { HomeProject } from "@/lib/projects";
 import { TIMELINE_YEARS, timelineMarker, timelineYear } from "@/lib/year-mark";
-
-export const imageSizes = ["Big", "Medium", "Small"] as const;
-export type ImageSize = typeof imageSizes[number];
 
 export function projectHref(slug: string) {
   return `/projects/${encodeURIComponent(slug)}`;

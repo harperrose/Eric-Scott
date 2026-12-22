@@ -69,7 +69,6 @@ function BlockRow({ block }: { block: ArenaContent }) {
 export function ProjectView({ project }: { project: ChannelProject }) {
   return (
     <main className="project-page">
-      <PortfolioNav className="project-nav" />
       <article className="project-content">
         <header className="project-intro">
           <div className="project-heading">
@@ -89,6 +88,9 @@ export function ProjectView({ project }: { project: ChannelProject }) {
           <p className="project-block-copy">This channel has no blocks yet.</p>
         )}
       </article>
+      <footer className="project-nav">
+        <PortfolioNav />
+      </footer>
     </main>
   );
 }

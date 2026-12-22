@@ -66,27 +66,10 @@ img {
   font-size: 16pt;
 }
 
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
-.switch a,
 .contact,
 .brand {
   color: var(--paper);
   text-decoration: none;
-}
-
-.switch a {
-  border-radius: 999px;
-  padding: 0.18rem 0.7rem;
-}
-
-.switch a[aria-current="page"] {
-  background: var(--paper);
-  color: var(--color);
 }
 
 .brand {
@@ -97,11 +80,6 @@ img {
 
 .contact {
   justify-self: end;
-}
-
-.contact[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 0.2rem;
 }
 
 .category-bar {
@@ -328,14 +306,12 @@ img {
   gap: 0.38rem;
 }
 
-.gallery-sizes button {
+.gallery-sizes a {
   padding: 0.05rem 0.24rem;
-  border: 0;
   background: color-mix(in srgb, var(--color) 24%, var(--paper));
-  font-size: inherit;
 }
 
-.gallery-sizes button[aria-pressed="true"] {
+.gallery-sizes a[aria-current="true"] {
   background: var(--color);
 }
 
@@ -419,9 +395,8 @@ img {
 }
 
 .project-nav {
-  width: var(--portfolio-width);
   flex-shrink: 0;
-  margin-inline: auto;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .project-content {
@@ -505,10 +480,6 @@ img {
 @media (max-width: 430px) {
   .bar {
     font-size: min(16pt, 4.7vw);
-  }
-
-  .switch a {
-    padding-inline: 0.3rem;
   }
 }
 
