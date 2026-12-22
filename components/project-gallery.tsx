@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { HomeProject } from "@/lib/projects";
-import { PLACEHOLDER_YEAR } from "@/lib/year-mark";
+import { TIMELINE_YEARS, timelineMarker, timelineYear } from "@/lib/year-mark";
 
 export const imageSizes = ["Big", "Medium", "Small"] as const;
 export type ImageSize = typeof imageSizes[number];
@@ -22,32 +22,27 @@ export function ProjectGallery({
   navigation: ReactNode;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
-  const timeline = useRef<HTMLElement>(null);
   const [revealed, setRevealed] = useState(false);
   const [active, setActive] = useState(0);
-  const [capacity, setCapacity] = useState(projects.length);
   const current = projects[active];
+  const activeYear = current && timelineYear(current.year);
   const showIntro = !revealed && !!current;
 
-  useEffect(() => {
-    const strip = timeline.current;
-    if (!strip) return;
-    const update = () => setCapacity(Math.max(3, Math.floor(strip.clientWidth / 32)));
-    const observer = new ResizeObserver(update);
-    observer.observe(strip);
-    update();
-    return () => observer.disconnect();
-  }, []);
-
-  const paged = projects.length > capacity;
-  const pageSize = Math.max(1, paged ? capacity - 2 : capacity);
-  const start = Math.floor(active / pageSize) * pageSize;
-  const visible = projects.slice(start, start + pageSize);
-  const offset = (active - start + 0.5 + Number(paged)) / (visible.length + 2 * Number(paged));
+  const projectsByYear = useMemo(() => {
+    const groups = new Map<number, number[]>();
+    projects.forEach((project, index) => {
+      const year = timelineYear(project.year);
+      const group = groups.get(year) ?? [];
+      group.push(index);
+      groups.set(year, group);
+    });
+    return groups;
+  }, [projects]);
 
   function jump(index: number) {
     setRevealed(true);
-    scroller.current?.scrollTo({ top: index * scroller.current.clientHeight });
+    const scroll = scroller.current;
+    if (scroll) scroll.scrollTo({ top: index * scroll.clientHeight });
   }
 
   return (
@@ -84,43 +79,39 @@ export function ProjectGallery({
       </h1>
 
       <div className="gallery-dock">
-        <nav className="gallery-timeline" ref={timeline} aria-label="Project timeline">
-          {!showIntro && current && (
+        <nav className="gallery-timeline" aria-label="Project timeline, 1998 to 2026">
+          {!showIntro && current && activeYear !== undefined && (
             <Link
               className="gallery-project-label"
               href={projectHref(current.slug)}
-              style={{ "--marker": `${offset * 100}%` } as CSSProperties}
+              style={{ "--marker": `${timelineMarker(activeYear)}%` } as CSSProperties}
               prefetch={false}
             >
               {current.name}
             </Link>
           )}
-          {paged && (
-            <button type="button" aria-label="Earlier projects" disabled={start === 0} onClick={() => jump(start - 1)}>
-              ‹
-            </button>
-          )}
-          {visible.map(({ slug, name, year }, index) => (
-            <button
-              key={slug}
-              type="button"
-              aria-current={start + index === active ? "true" : undefined}
-              aria-label={`${name}, ${year || `${PLACEHOLDER_YEAR} (placeholder year)`}`}
-              onClick={() => jump(start + index)}
-            >
-              <span>{(year || PLACEHOLDER_YEAR).slice(-2)}</span>
-            </button>
-          ))}
-          {paged && (
-            <button
-              type="button"
-              aria-label="Later projects"
-              disabled={start + pageSize >= projects.length}
-              onClick={() => jump(start + pageSize)}
-            >
-              ›
-            </button>
-          )}
+          {TIMELINE_YEARS.map((year) => {
+            const group = projectsByYear.get(year);
+            const index = group?.indexOf(active) ?? -1;
+            const next = group ? group[showIntro && index !== -1 ? index : (index + 1) % group.length] : undefined;
+            const label = String(year).slice(-2);
+            return (
+              <span key={year} className="timeline-year" data-year={year}>
+                {next === undefined ? (
+                  <span>{label}</span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-current={year === activeYear ? "true" : undefined}
+                    aria-label={`${year}: ${projects[next].name}${!projects[next].year ? " (placeholder year)" : ""}`}
+                    onClick={() => jump(next)}
+                  >
+                    {label}
+                  </button>
+                )}
+              </span>
+            );
+          })}
         </nav>
         {!showIntro && navigation}
       </div>

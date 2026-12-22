@@ -6,7 +6,7 @@ import { HomeNav } from "@/components/home-nav";
 import { portfolioHref, type PortfolioView } from "@/components/portfolio-nav";
 import { ProjectGallery, projectHref, type ImageSize } from "@/components/project-gallery";
 import type { AccountWork, HomeProject } from "@/lib/projects";
-import { PLACEHOLDER_YEAR } from "@/lib/year-mark";
+import { PLACEHOLDER_YEAR, sortByTimelineYear } from "@/lib/year-mark";
 
 // Channel slugs cannot contain a colon.
 const ALL = ":all";
@@ -60,10 +60,7 @@ export function Portfolio({
   const list = accountItems ?? projects.map(({ slug, name, year }) => ({
     id: slug, name, year, href: projectHref(slug),
   }));
-  const gallery = useMemo(() => projects
-    .filter(({ cover }) => cover)
-    .sort((a, b) => Number(a.year || PLACEHOLDER_YEAR) - Number(b.year || PLACEHOLDER_YEAR)),
-  [projects]);
+  const gallery = useMemo(() => sortByTimelineYear(projects.filter(({ cover }) => cover)), [projects]);
 
   function choose(next: PortfolioView) {
     if (next === "image") setGalleryKey((key) => key + 1);
