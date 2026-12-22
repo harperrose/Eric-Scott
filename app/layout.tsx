@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  style: ["normal", "italic"],
-  subsets: ["latin"],
-  variable: "--font-inter",
+const lack = localFont({
+  src: [
+    { path: "./fonts/Lack-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Lack-Italic.woff2", weight: "400", style: "italic" },
+  ],
+  display: "swap",
+  variable: "--font-lack",
 });
 
 export const metadata: Metadata = {
@@ -19,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={lack.variable}>
       <body>{children}</body>
     </html>
   );

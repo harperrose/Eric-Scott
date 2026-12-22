@@ -4,6 +4,8 @@ Portfolio site. Channels, posts, and project pages are loaded from the [Are.na A
 
 There is no CMS admin in this repository. Editing happens on Are.na. This app is a Next.js reader.
 
+Typography uses [Lack by Adrien Midzic](https://gitlab.com/velvetyne/lack), self-hosted under the [SIL Open Font License](public/fonts/Lack-LICENSE.txt).
+
 ## Setup
 
 1. Install dependencies: `npm install`

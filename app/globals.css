@@ -16,7 +16,7 @@ body {
   overflow: hidden;
   background: var(--paper);
   color: var(--color);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-lack), sans-serif;
   font-size: 16pt;
   font-weight: 400;
 }
