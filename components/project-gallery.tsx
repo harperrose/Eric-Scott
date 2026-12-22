@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { ImageSize } from "@/components/portfolio-nav";
+import { portfolioHref, type ImageSize } from "@/components/portfolio-nav";
 import type { HomeProject } from "@/lib/projects";
 import { TIMELINE_YEARS, timelineMarker, timelineYear } from "@/lib/year-mark";
 
@@ -37,8 +37,7 @@ export function ProjectGallery({
     let titleHeight = title.getBoundingClientRect().height;
     let slideHeight = scroll.clientHeight;
 
-    function syncScroll() {
-      if (!root || !scroll) return;
+    const syncScroll = () => {
       const top = Math.max(0, scroll.scrollTop);
       const distance = Math.min(top, titleHeight);
       // The title leaves at 1px per scrolled pixel. The dock uses the same progress.
@@ -48,7 +47,7 @@ export function ProjectGallery({
       if (slideHeight && projects.length) {
         setActive(Math.min(projects.length - 1, Math.round(top / slideHeight)));
       }
-    }
+    };
 
     const resize = new ResizeObserver(() => {
       titleHeight = title.getBoundingClientRect().height;
@@ -98,7 +97,11 @@ export function ProjectGallery({
             </Link>
           </section>
         ))}
-        {!current && <p className="portfolio-empty">No project images yet. Use List to browse the work.</p>}
+        {!current && (
+          <p className="portfolio-empty">
+            No project images yet. <Link href={portfolioHref("list")}>Browse the work in List view</Link>.
+          </p>
+        )}
       </div>
 
       <h1 className="gallery-masthead" ref={masthead} aria-label="Eric Daniel">
