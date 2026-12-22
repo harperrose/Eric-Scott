@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Radley } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const radley = Radley({
-  weight: "400",
-  style: "italic",
+const inter = Inter({
+  style: ["normal", "italic"],
   subsets: ["latin"],
-  variable: "--font-radley",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
@@ -20,8 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={radley.variable}>{children}</body>
+    <html lang="en" className={inter.variable}>
+      <body>{children}</body>
     </html>
   );
 }

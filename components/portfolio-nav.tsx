@@ -1,57 +1,66 @@
+"use client";
+
 import Link from "next/link";
 
 export type PortfolioView = "image" | "list" | "about" | "contact";
+export const imageSizes = ["Big", "Medium", "Small"] as const;
+export type ImageSize = typeof imageSizes[number];
 
-export function portfolioHref(view: PortfolioView) {
-  return view === "image" ? "/" : `/?view=${view}`;
+export function portfolioHref(view: PortfolioView, size?: ImageSize) {
+  if (view !== "image") return `/?view=${view}`;
+  return size && size !== "Big" ? `/?size=${size.toLowerCase()}` : "/";
 }
 
 export function PortfolioNav({
   view,
-  onViewChange,
-  className,
+  size,
+  onNavigate,
 }: {
   view?: PortfolioView;
-  onViewChange?: (view: PortfolioView) => void;
-  className?: string;
+  size?: ImageSize;
+  onNavigate?: (view: PortfolioView, size?: ImageSize) => void;
 }) {
-  function navigate(target: PortfolioView) {
-    if (!onViewChange) return undefined;
+  function navigate(target: PortfolioView, nextSize?: ImageSize) {
+    if (!onNavigate) return undefined;
     return (event: { preventDefault: () => void }) => {
       event.preventDefault();
-      onViewChange(target);
+      onNavigate(target, nextSize);
     };
   }
 
   return (
-    <nav className={className ? `bar ${className}` : "bar"} aria-label="Portfolio views">
-      <div className="switch" role="group" aria-label="View">
-        <Link
-          href={portfolioHref("image")}
-          aria-current={view === "image" ? "page" : undefined}
-          onNavigate={navigate("image")}
-        >
-          Image
-        </Link>
-        <Link
-          href={portfolioHref("list")}
-          aria-current={view === "list" ? "page" : undefined}
-          onNavigate={navigate("list")}
-        >
-          List
-        </Link>
-      </div>
-      <Link className="brand" href={portfolioHref("image")} onNavigate={navigate("image")}>
+    <nav className="home-nav" aria-label="Portfolio navigation">
+      <Link
+        className="home-brand"
+        href={portfolioHref("image", size)}
+        onNavigate={navigate("image")}
+      >
         Eric Daniel
       </Link>
-      <Link
-        className="contact"
-        href={portfolioHref("contact")}
-        aria-current={view === "contact" ? "page" : undefined}
-        onNavigate={navigate("contact")}
-      >
-        Contact
-      </Link>
+      <div className="home-nav-links">
+        <div className="gallery-sizes" role="group" aria-label="Image size">
+          {imageSizes.map((option) => (
+            <Link
+              key={option}
+              href={portfolioHref("image", option)}
+              aria-current={view === "image" && size === option ? "true" : undefined}
+              onNavigate={navigate("image", option)}
+            >
+              {option}
+            </Link>
+          ))}
+        </div>
+        {(["about", "contact"] as const).map((target) => (
+          <Link
+            key={target}
+            href={portfolioHref(target)}
+            aria-current={view === target ? "page" : undefined}
+            onNavigate={navigate(target)}
+          >
+            {target === "contact" ? <>Contact <span aria-hidden="true">→</span></> : "About"}
+          </Link>
+        ))}
+      </div>
     </nav>
   );
 }
