@@ -7,6 +7,7 @@ export const imageSizes = ["Big", "Medium", "Small"] as const;
 export type ImageSize = typeof imageSizes[number];
 
 export function portfolioHref(view: PortfolioView, size?: ImageSize) {
+  if (view === "about") return "/about";
   if (view !== "image") return `/?view=${view}`;
   return size && size !== "Big" ? `/?size=${size.toLowerCase()}` : "/";
 }
@@ -21,7 +22,7 @@ export function PortfolioNav({
   onNavigate?: (view: PortfolioView, size?: ImageSize) => void;
 }) {
   function navigate(target: PortfolioView, nextSize?: ImageSize) {
-    if (!onNavigate) return undefined;
+    if (!onNavigate || target === "about") return undefined;
     return (event: { preventDefault: () => void }) => {
       event.preventDefault();
       onNavigate(target, nextSize);
