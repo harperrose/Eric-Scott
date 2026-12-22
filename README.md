@@ -10,23 +10,27 @@ There is no CMS admin in this repository. Editing happens on Are.na. This app is
 2. Copy `.env.example` to `.env`
 3. Start the site: `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000). Public channels load without a token. Set `ARENA_ACCESS_TOKEN` to a personal access token from [Are.na settings](https://www.are.na/settings/oauth) when a channel is private. `.env` is gitignored.
+Open [http://localhost:3000](http://localhost:3000). For local development only, `ARENA_ACCESS_TOKEN` can read channels your account has access to. Static builds use only content Are.na exposes without signing in. `.env` is gitignored.
 
-## Channels
+## GitHub Pages
+
+1. In the repository’s [Pages settings](https://github.com/harperrose/Eric-Scott/settings/pages), set **Build and deployment → Source** to **Deploy from a branch**.
+2. Select **`main`** and **`/docs`**, then save. GitHub publishes the committed files in `docs/` without a repository Actions workflow.
+
+The [public site](https://harperrose.github.io/Eric-Scott/) displays the Are.na snapshot from the last successful build. To refresh the work or publish code changes, run `npm ci` and `npm run build:pages`, then commit the regenerated `docs/` and merge it into `main`. A failed build leaves the previous export intact.
+
+For a root-path preview, run `npm run build` and serve `out/` with a static file server. `npm run build:pages` builds for `/Eric-Scott/`; set `PAGES_BASE_PATH` to override it if the site moves to another path or a custom domain.
+
+## Work and categories
 
 | Env | Default | What it renders |
 | --- | --- | --- |
 | `ARENA_LANDING_CHANNEL` | `about-are-na` | Channel title, description, and the first page of blocks |
 | `ARENA_POSTS_CHANNEL` | `are-na-blog` | Latest blocks: title, description, image, author, and date |
-| `ARENA_PROJECT_CHANNELS` | `eric-daniel-misc,eric-daniel-new-balance,eric-daniel-sheetz` | One project page per channel slug |
-| `ARENA_PROJECTS_CHANNEL` | unset | A channel whose contents are the project channels. When this is set, it is used instead of the comma-separated list |
+| `ARENA_USER` | `eric-daniel` | Account whose work and channels populate the portfolio |
+| `ARENA_PROJECT_CHANNELS` | unset | Optional curated comma-separated list of project channels instead of the account feed |
+| `ARENA_PROJECTS_CHANNEL` | unset | Optional index channel whose nested channels override both the comma-separated list and account feed |
 
-A project channel uses its title as the name. Put the year in the description as `{1992}`; that year stays on the left in the image and list views, and the rest of the description is the caption. On the image view, scrolling moves between rows and only the centered row shows its year and caption. The first image in the channel is that row’s image.
+The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The List view includes all the account’s visible work blocks; the Image view shows items with an image. Channels serve as categories, and work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
 
-The default project channels are:
-
-- [Eric Daniel: Misc.](https://www.are.na/harper-daniel/eric-daniel-misc)
-- [Eric Daniel: New Balance](https://www.are.na/harper-daniel/eric-daniel-new-balance)
-- [Eric Daniel: Sheetz](https://www.are.na/harper-daniel/eric-daniel-sheetz)
-
-The reader requests one page of contents per channel (up to 24 blocks) and revalidates every five minutes.
+A channel’s project page includes its full contents. Put a year in a block or channel description as `{1992}` to display it on the left. Only the centered row in Image view shows its year and caption. The build follows Are.na’s pagination.

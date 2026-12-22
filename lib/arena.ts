@@ -72,6 +72,7 @@ export interface ArenaList<T> {
   data: T[];
   meta: {
     current_page: number;
+    next_page?: number | null;
     total_count: number;
     has_more_pages: boolean;
   };
@@ -96,6 +97,8 @@ export interface ArenaPost {
 }
 
 function token() {
+  // Production exports are public artifacts; only use credentials in local development.
+  if (process.env.NODE_ENV === "production") return null;
   const value = process.env.ARENA_ACCESS_TOKEN?.trim();
   if (!value || value === "your_access_token") {
     return null;
@@ -118,10 +121,27 @@ export async function arenaGet<T>(path: string): Promise<T> {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  const response = await fetch(`${API_ROOT}${path}`, {
+  const request = () => fetch(`${API_ROOT}${path}`, {
     headers,
     next: { revalidate: 300 },
+    signal: AbortSignal.timeout(15_000),
   });
+  let response = await request();
+
+  // Public portfolio builds can briefly hit Are.na's anonymous request limit.
+  if (process.env.NODE_ENV === "production" && response.status === 429) {
+    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+    const retryAfter = response.headers.get("retry-after");
+    const seconds = Number(retryAfter);
+    const delay = retryAfter && Number.isFinite(seconds)
+      ? seconds * 1000
+      : reset > Date.now() ? reset - Date.now() : 5000;
+    if (delay <= 60_000) {
+      await response.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, Math.max(delay, 0) + 1000));
+      response = await request();
+    }
+  }
 
   if (!response.ok) {
     let message = `Are.na returned ${response.status}.`;
@@ -131,7 +151,7 @@ export async function arenaGet<T>(path: string): Promise<T> {
         details?: { message?: string };
       };
       const detail = body.details?.message || body.error;
-      if (detail) {
+      if (typeof detail === "string" && detail) {
         message = detail;
       }
     } catch {
@@ -160,6 +180,30 @@ export function getChannelContents(
   return arenaGet<ArenaList<ArenaContent>>(
     `/channels/${encodeURIComponent(slug)}/contents?${params.toString()}`,
   );
+}
+
+export function getUserContents(user: string, page: number, type?: "Channel") {
+  const query = new URLSearchParams({ per: "100", page: String(page) });
+  if (type) query.set("type", type);
+  return arenaGet<ArenaList<ArenaContent>>(
+    `/users/${encodeURIComponent(user)}/contents?${query}`,
+  );
+}
+
+export async function collectContents(
+  loadPage: (page: number) => Promise<ArenaList<ArenaContent>>,
+) {
+  const items = new Map<string, ArenaContent>();
+  let page = 1;
+  for (;;) {
+    const { data, meta } = await loadPage(page);
+    for (const item of data) items.set(`${item.type}:${item.id}`, item);
+    if (!meta.has_more_pages) break;
+    const next = meta.next_page ?? page + 1;
+    if (next <= page || data.length === 0) break;
+    page = next;
+  }
+  return [...items.values()];
 }
 
 export function imageUrl(
