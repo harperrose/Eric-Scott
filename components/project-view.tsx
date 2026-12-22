@@ -1,4 +1,5 @@
 import { PortfolioNav } from "@/components/portfolio-nav";
+import { ProjectBlocks } from "@/components/project-blocks";
 import { imageUrl, safeUrl, type ArenaContent } from "@/lib/arena";
 import type { ChannelProject } from "@/lib/projects";
 import { PLACEHOLDER_YEAR } from "@/lib/year-mark";
@@ -80,11 +81,10 @@ export function ProjectView({ project }: { project: ChannelProject }) {
           {project.description && <p>{project.description}</p>}
         </header>
         {project.blocks.length > 0 ? (
-          <ul className="project-blocks" aria-label="Channel contents">
-            {project.blocks.map((block, index) => (
-              <BlockRow key={`${block.type}-${block.id}-${index}`} block={block} />
-            ))}
-          </ul>
+          <ProjectBlocks
+            subcategories={project.subcategories}
+            rows={project.blocks.map((block) => ({ id: block.id, content: <BlockRow block={block} /> }))}
+          />
         ) : (
           <p className="project-block-copy">This channel has no blocks yet.</p>
         )}
