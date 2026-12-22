@@ -16,7 +16,7 @@ body {
   overflow: hidden;
   background: var(--paper);
   color: var(--color);
-  font-family: "Gill Sans", "Gill Sans MT", "GillSans", sans-serif;
+  font-family: var(--font-inter), sans-serif;
   font-size: 16pt;
   font-weight: 400;
 }
@@ -139,9 +139,12 @@ img {
 
 .project-gallery {
   --ink: #231f20;
+  --timeline-height: 1.18rem;
+  --bottom-inset: env(safe-area-inset-bottom, 0px);
   position: relative;
   flex: 1;
   min-height: 0;
+  overflow: clip;
   background: color-mix(in srgb, var(--color) 22%, var(--paper));
   color: var(--ink);
 }
@@ -157,8 +160,18 @@ img {
 
 .gallery-scroll[data-single="true"] {
   /* Even one project needs room to scroll and dismiss the intro. */
-  padding-bottom: 4px;
   scroll-snap-type: none;
+}
+
+.gallery-scroll[data-single="true"]::after {
+  content: "";
+  display: block;
+  height: 12.2vw; /* Matches the masthead's 1000 × 122 SVG. */
+}
+
+.gallery-scroll[data-single="true"] .gallery-slide {
+  position: sticky;
+  top: 0;
 }
 
 .gallery-slide {
@@ -197,13 +210,12 @@ img {
   inset: 0 0 auto;
   margin: 0;
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 150ms ease-out;
+  transform: translateY(calc(-1 * var(--intro-travel, 0px)));
+  background: linear-gradient(to bottom, rgb(255 255 255 / 55%), transparent);
 }
 
-.project-gallery[data-intro="true"] .gallery-masthead {
-  opacity: 1;
-  background: linear-gradient(to bottom, rgb(255 255 255 / 55%), transparent);
+.project-gallery[data-empty="true"] .gallery-masthead {
+  display: none;
 }
 
 .gallery-masthead svg {
@@ -219,8 +231,13 @@ img {
 .gallery-dock {
   position: absolute;
   inset: auto 0 0;
-  padding-bottom: env(safe-area-inset-bottom, 0);
+  padding-bottom: var(--bottom-inset);
   background: var(--paper);
+  transform: translateY(calc((1 - var(--intro-progress, 0)) * (100% - var(--timeline-height) - var(--bottom-inset))));
+}
+
+.project-gallery[data-empty="true"] .gallery-dock {
+  transform: none;
 }
 
 .gallery-timeline {
@@ -228,7 +245,7 @@ img {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  min-height: 1.18rem;
+  height: var(--timeline-height);
   border-top: 1px solid var(--color);
   font-size: clamp(0.35rem, 2.45vw, 0.61rem);
   font-variant-numeric: tabular-nums;
@@ -323,7 +340,6 @@ img {
 }
 
 .work-year {
-  font-family: var(--font-radley), Radley, serif;
   font-style: italic;
   font-weight: 400;
   font-size: 48pt;
@@ -372,7 +388,6 @@ img {
 
 .work-list .work-name,
 .project-title {
-  font-family: "Gill Sans", "Gill Sans MT", "GillSans", sans-serif;
   font-size: min(64pt, 10vw);
   font-weight: 700;
   font-style: normal;
@@ -498,7 +513,11 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gallery-masthead {
-    transition: none;
+  .project-gallery[data-intro="false"] .gallery-masthead {
+    transform: translateY(-100%);
+  }
+
+  .project-gallery[data-intro="false"] .gallery-dock {
+    transform: none;
   }
 }

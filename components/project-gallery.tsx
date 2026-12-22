@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { HomeProject } from "@/lib/projects";
 import { TIMELINE_YEARS, timelineMarker, timelineYear } from "@/lib/year-mark";
 
@@ -21,12 +21,51 @@ export function ProjectGallery({
   size: ImageSize;
   navigation: ReactNode;
 }) {
+  const gallery = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  const [revealed, setRevealed] = useState(false);
+  const masthead = useRef<HTMLHeadingElement>(null);
+  const [atTop, setAtTop] = useState(true);
   const [active, setActive] = useState(0);
   const current = projects[active];
   const activeYear = current && timelineYear(current.year);
-  const showIntro = !revealed && !!current;
+  const showIntro = atTop && !!current;
+
+  useEffect(() => {
+    const root = gallery.current;
+    const scroll = scroller.current;
+    const title = masthead.current;
+    if (!root || !scroll || !title) return;
+
+    let titleHeight = title.getBoundingClientRect().height;
+    let slideHeight = scroll.clientHeight;
+
+    function syncScroll() {
+      if (!root || !scroll) return;
+      const top = Math.max(0, scroll.scrollTop);
+      const distance = Math.min(top, titleHeight);
+      // The title leaves at 1px per scrolled pixel. The dock uses the same progress.
+      root.style.setProperty("--intro-travel", `${distance}px`);
+      root.style.setProperty("--intro-progress", String(titleHeight ? distance / titleHeight : 1));
+      setAtTop(top === 0);
+      if (slideHeight && projects.length) {
+        setActive(Math.min(projects.length - 1, Math.round(top / slideHeight)));
+      }
+    }
+
+    const resize = new ResizeObserver(() => {
+      titleHeight = title.getBoundingClientRect().height;
+      slideHeight = scroll.clientHeight;
+      syncScroll();
+    });
+    resize.observe(title);
+    resize.observe(scroll);
+    scroll.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+    return () => {
+      resize.disconnect();
+      scroll.removeEventListener("scroll", syncScroll);
+    };
+  }, [projects.length]);
 
   const projectsByYear = useMemo(() => {
     const groups = new Map<number, number[]>();
@@ -40,13 +79,12 @@ export function ProjectGallery({
   }, [projects]);
 
   function jump(index: number) {
-    setRevealed(true);
     const scroll = scroller.current;
     if (scroll) scroll.scrollTo({ top: index * scroll.clientHeight });
   }
 
   return (
-    <div className="project-gallery" data-size={size} data-intro={showIntro}>
+    <div className="project-gallery" ref={gallery} data-size={size} data-intro={showIntro} data-empty={!projects.length}>
       <div
         className="gallery-scroll"
         data-single={projects.length === 1}
@@ -54,13 +92,6 @@ export function ProjectGallery({
         tabIndex={0}
         role="region"
         aria-label="Scroll through project images"
-        onScroll={(event) => {
-          const { scrollTop, clientHeight } = event.currentTarget;
-          if (scrollTop > 0) setRevealed(true);
-          if (clientHeight && projects.length) {
-            setActive(Math.min(projects.length - 1, Math.max(0, Math.round(scrollTop / clientHeight))));
-          }
-        }}
       >
         {projects.map(({ slug, name, cover }, index) => cover && (
           <section key={slug} className="gallery-slide" aria-label={name}>
@@ -72,7 +103,7 @@ export function ProjectGallery({
         {!current && <p className="portfolio-empty">No project images yet. Use List to browse the work.</p>}
       </div>
 
-      <h1 className="gallery-masthead" aria-label="Eric Daniel">
+      <h1 className="gallery-masthead" ref={masthead} aria-label="Eric Daniel">
         <svg viewBox="0 0 1000 122" aria-hidden="true">
           <text x="5" y="115" textLength="990" lengthAdjust="spacingAndGlyphs">ERIC DANIEL</text>
         </svg>
@@ -93,7 +124,7 @@ export function ProjectGallery({
           {TIMELINE_YEARS.map((year) => {
             const group = projectsByYear.get(year);
             const index = group?.indexOf(active) ?? -1;
-            const next = group ? group[showIntro && index !== -1 ? index : (index + 1) % group.length] : undefined;
+            const next = group ? group[(index + 1) % group.length] : undefined;
             const label = String(year).slice(-2);
             return (
               <span key={year} className="timeline-year" data-year={year}>
@@ -113,7 +144,7 @@ export function ProjectGallery({
             );
           })}
         </nav>
-        {!showIntro && navigation}
+        <div inert={showIntro}>{navigation}</div>
       </div>
     </div>
   );

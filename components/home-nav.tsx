@@ -41,7 +41,7 @@ export function HomeNav({
             </button>
           ))}
         </div>
-        {(["list", "about", "contact"] as const).map((target) => (
+        {(["about", "contact"] as const).map((target) => (
           <Link
             key={target}
             href={portfolioHref(target)}
@@ -51,7 +51,7 @@ export function HomeNav({
               onView(target);
             }}
           >
-            {target === "contact" ? <>Contact <span aria-hidden="true">→</span></> : target === "list" ? "List" : "About"}
+            {target === "contact" ? <>Contact <span aria-hidden="true">→</span></> : "About"}
           </Link>
         ))}
       </div>
