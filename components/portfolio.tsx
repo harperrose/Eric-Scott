@@ -60,6 +60,10 @@ export function Portfolio({
   const list = accountItems ?? projects.map(({ slug, name, year }) => ({
     id: slug, name, year, href: projectHref(slug),
   }));
+  const gallery = useMemo(() => projects
+    .filter(({ cover }) => cover)
+    .sort((a, b) => Number(a.year || PLACEHOLDER_YEAR) - Number(b.year || PLACEHOLDER_YEAR)),
+  [projects]);
 
   function choose(next: PortfolioView) {
     if (next === "image") setGalleryKey((key) => key + 1);
@@ -94,7 +98,7 @@ export function Portfolio({
       {view === "image" && (
         <ProjectGallery
           key={galleryKey}
-          projects={projects.filter(({ cover }) => cover)}
+          projects={gallery}
           size={size}
           navigation={navigation}
         />

@@ -33,7 +33,7 @@ For a root-path preview, run `npm run build` and serve `out/` with a static file
 
 The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The Image view shows one full-height cover per channel: its first Image block in the same order as the project page. Channels without an Image block remain available in the List filters. The List view includes all the account’s visible work blocks; work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
 
-On the Image view, the year timeline stays visible. Scrolling dismisses the large wordmark, reveals the bottom navigation, and shows the active project’s title above its year. Select a year to jump to its cover, or select a cover or title to open the project. **Big**, **Medium**, and **Small** change the cover scale.
+On the Image view, the year timeline stays visible and projects run from oldest to newest. Projects without a date use the temporary year 2000. Scrolling dismisses the large wordmark, reveals the bottom navigation, and shows the active project’s title above its year. Select a year to jump to its cover, or select a cover or title to open the project. **Big**, **Medium**, and **Small** change the cover scale.
 
 A channel’s project page includes its full contents. Put a year in a channel description or its cover’s description as `{1992}` to label that project on the timeline. Block descriptions can also label individual items in List view. The build follows Are.na’s pagination.
 
