@@ -97,6 +97,8 @@ export interface ArenaPost {
 }
 
 function token() {
+  // Production exports are public artifacts; only use credentials in local development.
+  if (process.env.NODE_ENV === "production") return null;
   const value = process.env.ARENA_ACCESS_TOKEN?.trim();
   if (!value || value === "your_access_token") {
     return null;
@@ -119,10 +121,27 @@ export async function arenaGet<T>(path: string): Promise<T> {
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  const response = await fetch(`${API_ROOT}${path}`, {
+  const request = () => fetch(`${API_ROOT}${path}`, {
     headers,
     next: { revalidate: 300 },
+    signal: AbortSignal.timeout(15_000),
   });
+  let response = await request();
+
+  // Public portfolio builds can briefly hit Are.na's anonymous request limit.
+  if (process.env.NODE_ENV === "production" && response.status === 429) {
+    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+    const retryAfter = response.headers.get("retry-after");
+    const seconds = Number(retryAfter);
+    const delay = retryAfter && Number.isFinite(seconds)
+      ? seconds * 1000
+      : reset > Date.now() ? reset - Date.now() : 5000;
+    if (delay <= 60_000) {
+      await response.body?.cancel();
+      await new Promise((resolve) => setTimeout(resolve, Math.max(delay, 0) + 1000));
+      response = await request();
+    }
+  }
 
   if (!response.ok) {
     let message = `Are.na returned ${response.status}.`;
@@ -132,7 +151,7 @@ export async function arenaGet<T>(path: string): Promise<T> {
         details?: { message?: string };
       };
       const detail = body.details?.message || body.error;
-      if (detail) {
+      if (typeof detail === "string" && detail) {
         message = detail;
       }
     } catch {

@@ -1,6 +1,11 @@
 import { notFound } from "next/navigation";
 import { ProjectView } from "@/components/project-view";
-import { getProject } from "@/lib/projects";
+import { getProject, projectChannelSlugs } from "@/lib/projects";
+
+export async function generateStaticParams() {
+  const slugs = await projectChannelSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
 
 export default async function ProjectPage({
   params,

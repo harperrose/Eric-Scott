@@ -31,6 +31,17 @@ export function Portfolio({
   const [center, setCenter] = useState(0);
   const [category, setCategory] = useState(ALL);
 
+  useEffect(() => {
+    function syncView() {
+      const current = new URLSearchParams(window.location.search).get("view");
+      setView(current === "list" || current === "contact" ? current : initialView);
+    }
+
+    syncView();
+    window.addEventListener("popstate", syncView);
+    return () => window.removeEventListener("popstate", syncView);
+  }, [initialView]);
+
   const activeCategory = work?.categories.find(({ slug }) => slug === category);
   const accountItems = useMemo(() => {
     if (!work) return undefined;
@@ -82,7 +93,8 @@ export function Portfolio({
 
   function choose(next: PortfolioView) {
     setView(next);
-    window.history.replaceState(null, "", portfolioHref(next));
+    const query = portfolioHref(next).slice(1);
+    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
   }
 
   function chooseCategory(next: string) {

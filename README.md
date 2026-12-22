@@ -10,7 +10,16 @@ There is no CMS admin in this repository. Editing happens on Are.na. This app is
 2. Copy `.env.example` to `.env`
 3. Start the site: `npm run dev`
 
-Open [http://localhost:3000](http://localhost:3000). Public channels load without a token. Set `ARENA_ACCESS_TOKEN` to a personal access token from [Are.na settings](https://www.are.na/settings/oauth) when a channel is private. `.env` is gitignored.
+Open [http://localhost:3000](http://localhost:3000). For local development only, `ARENA_ACCESS_TOKEN` can read channels your account has access to. Static builds use only content Are.na exposes without signing in. `.env` is gitignored.
+
+## GitHub Pages
+
+1. In the repository’s [Pages settings](https://github.com/harperrose/Eric-Scott/settings/pages), set **Build and deployment → Source** to **Deploy from a branch**.
+2. Select **`main`** and **`/docs`**, then save. GitHub publishes the committed files in `docs/` without a repository Actions workflow.
+
+The [public site](https://harperrose.github.io/Eric-Scott/) displays the Are.na snapshot from the last successful build. To refresh the work or publish code changes, run `npm ci` and `npm run build:pages`, then commit the regenerated `docs/` and merge it into `main`. A failed build leaves the previous export intact.
+
+For a root-path preview, run `npm run build` and serve `out/` with a static file server. `npm run build:pages` builds for `/Eric-Scott/`; set `PAGES_BASE_PATH` to override it if the site moves to another path or a custom domain.
 
 ## Work and categories
 
@@ -24,4 +33,4 @@ Open [http://localhost:3000](http://localhost:3000). Public channels load withou
 
 The [user contents endpoint](https://www.are.na/developers/explore/user/eric-daniel/contents) supplies the work. The List view includes all the account’s visible work blocks; the Image view shows items with an image. Channels serve as categories, and work connected to more than one channel appears under each relevant filter. Work with no matching channel appears under **Uncategorized** as well as **All work**.
 
-A channel’s project page includes its full contents. Put a year in a block or channel description as `{1992}` to display it on the left. Only the centered row in Image view shows its year and caption. The reader follows Are.na’s pagination and revalidates every five minutes.
+A channel’s project page includes its full contents. Put a year in a block or channel description as `{1992}` to display it on the left. Only the centered row in Image view shows its year and caption. The build follows Are.na’s pagination.

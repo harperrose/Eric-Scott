@@ -121,7 +121,7 @@ async function configuredProjectSlugs() {
   return slugs.length ? [...new Set(slugs)] : null;
 }
 
-async function projectChannelSlugs() {
+export async function projectChannelSlugs() {
   return (await configuredProjectSlugs()) ?? (await accountChannels(accountUser())).map((item) => item.slug);
 }
 
