@@ -333,8 +333,7 @@ img {
   scrollbar-gutter: stable both-edges;
 }
 
-.work-list a,
-.project-heading {
+.work-list a {
   --year-gutter: clamp(3.25rem, 17vw, 11rem);
   width: 100%;
   display: grid;
@@ -362,8 +361,7 @@ img {
   outline-offset: -3px;
 }
 
-.work-list .work-name,
-.project-title {
+.work-list .work-name {
   font-size: min(64pt, 10vw);
   font-weight: 700;
   font-style: normal;
@@ -387,29 +385,66 @@ img {
 }
 
 .project-page {
+  --project-motion: var(--project-progress, 0);
+  position: relative;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   background: var(--paper);
 }
 
 .project-nav {
-  flex-shrink: 0;
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  background: var(--paper);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateY(calc((1 - var(--project-motion)) * 100%));
 }
 
 .project-content {
-  flex: 1;
-  min-height: 0;
+  height: 100%;
   overflow: hidden auto;
+}
+
+.project-content:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.project-story {
+  min-height: calc(100dvh + var(--project-distance, 160px));
+  padding-bottom: var(--project-dock-height, 1.5rem);
+}
+
+.project-masthead {
+  --project-title-reduction: 0.666667;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  pointer-events: none;
+}
+
+.project-title {
+  margin: 0;
+  padding: 0.035em 0.04em 0.06em;
+  background: var(--paper);
+  color: #231f20;
+  font-size: clamp(1.65rem, var(--project-title-size), min(17vw, 23dvh));
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transform-origin: top center;
+  transform: scale(calc(1 - var(--project-title-reduction) * var(--project-motion)));
 }
 
 .project-block-copy a {
   color: inherit;
 }
 
-.project-intro,
 .project-text-row,
 .project-block-copy {
   padding: clamp(1.5rem, 5vw, 4rem) 1rem;
@@ -417,13 +452,16 @@ img {
   overflow-wrap: anywhere;
 }
 
-.project-title {
-  margin: 0;
+.project-intro {
+  padding: 0.35rem 1rem 0.5rem;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
-.project-heading {
-  max-width: 1120px;
-  margin-inline: auto;
+.project-year {
+  display: block;
+  font-size: 0.75rem;
+  font-style: italic;
 }
 
 .project-intro > p,
@@ -438,7 +476,10 @@ img {
   margin: 0 auto;
 }
 
-.project-intro > p,
+.project-intro > p {
+  padding-top: 0.55rem;
+}
+
 .project-text-row > p + p {
   margin-top: 1rem;
 }
@@ -472,6 +513,10 @@ img {
     font-size: min(48pt, 7vw);
   }
 
+  .project-masthead {
+    --project-title-reduction: 0.42;
+  }
+
   .work-list a {
     padding: 0.12rem 0.8rem;
   }
@@ -490,5 +535,9 @@ img {
 
   .project-gallery[data-intro="false"] .gallery-dock {
     transform: none;
+  }
+
+  .project-page[data-at-top="false"] {
+    --project-motion: 1;
   }
 }
