@@ -16,10 +16,12 @@ export function PortfolioNav({
   view,
   size,
   onNavigate,
+  showImageSizes = true,
 }: {
   view?: PortfolioView;
   size?: ImageSize;
   onNavigate?: (view: PortfolioView, size?: ImageSize) => void;
+  showImageSizes?: boolean;
 }) {
   function navigate(target: PortfolioView, nextSize?: ImageSize) {
     if (!onNavigate || target === "about") return undefined;
@@ -39,18 +41,20 @@ export function PortfolioNav({
         Eric Daniel
       </Link>
       <div className="home-nav-links">
-        <div className="gallery-sizes" role="group" aria-label="Image size">
-          {imageSizes.map((option) => (
-            <Link
-              key={option}
-              href={portfolioHref("image", option)}
-              aria-current={view === "image" && size === option ? "true" : undefined}
-              onNavigate={navigate("image", option)}
-            >
-              {option}
-            </Link>
-          ))}
-        </div>
+        {showImageSizes && (
+          <div className="gallery-sizes" role="group" aria-label="Image size">
+            {imageSizes.map((option) => (
+              <Link
+                key={option}
+                href={portfolioHref("image", option)}
+                aria-current={view === "image" && size === option ? "true" : undefined}
+                onNavigate={navigate("image", option)}
+              >
+                {option}
+              </Link>
+            ))}
+          </div>
+        )}
         {(["about", "contact"] as const).map((target) => (
           <Link
             key={target}

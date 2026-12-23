@@ -1,5 +1,5 @@
-import { PortfolioNav } from "@/components/portfolio-nav";
 import { ProjectBlocks } from "@/components/project-blocks";
+import { ProjectFrame } from "@/components/project-frame";
 import { imageUrl, safeUrl, type ArenaContent } from "@/lib/arena";
 import type { ChannelProject } from "@/lib/projects";
 import { PLACEHOLDER_YEAR } from "@/lib/year-mark";
@@ -68,29 +68,21 @@ function BlockRow({ block }: { block: ArenaContent }) {
 
 export function ProjectView({ project }: { project: ChannelProject }) {
   return (
-    <main className="project-page">
-      <article className="project-content">
-        <header className="project-intro">
-          <div className="project-heading">
-            <span className="work-year" title={project.year ? undefined : "Placeholder year"}>
-              {project.year || PLACEHOLDER_YEAR}
-            </span>
-            <h1 className="project-title">{project.name}</h1>
-          </div>
-          {project.description && <p>{project.description}</p>}
-        </header>
-        {project.blocks.length > 0 ? (
-          <ProjectBlocks
-            subcategories={project.subcategories}
-            rows={project.blocks.map((block) => ({ id: block.id, content: <BlockRow block={block} /> }))}
-          />
-        ) : (
-          <p className="project-block-copy">This channel has no blocks yet.</p>
-        )}
-      </article>
-      <footer className="project-nav">
-        <PortfolioNav />
-      </footer>
-    </main>
+    <ProjectFrame name={project.name}>
+      <div className="project-intro">
+        <span className="project-year" title={project.year ? undefined : "Placeholder year"}>
+          {project.year || PLACEHOLDER_YEAR}
+        </span>
+        {project.description && <p>{project.description}</p>}
+      </div>
+      {project.blocks.length > 0 ? (
+        <ProjectBlocks
+          subcategories={project.subcategories}
+          rows={project.blocks.map((block) => ({ id: block.id, content: <BlockRow block={block} /> }))}
+        />
+      ) : (
+        <p className="project-block-copy">This channel has no blocks yet.</p>
+      )}
+    </ProjectFrame>
   );
 }

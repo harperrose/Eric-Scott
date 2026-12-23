@@ -39,7 +39,7 @@ On the Image view, the timeline always shows every year from 1998 through 2026, 
 
 A channel’s project page includes its full contents. Put a year in a channel description or its cover’s description as `{1992}` to label that project on the timeline. Block descriptions can also label individual items in List view. The build follows Are.na’s pagination.
 
-Project pages keep the same navigation row at the bottom while the content scrolls. A size link returns to the Image view at the chosen size. List view remains available at `/?view=list`.
+Project pages open with an oversized title that shrinks to one-third of the page width on desktop as you scroll. The same scroll reveals the bottom navigation with Eric Daniel, About, and Contact; the Big, Medium, and Small controls are available on the homepage only. Scrolling back to the top reverses the transition. List view remains available at `/?view=list`.
 
 The editorial [About page](https://harperrose.github.io/Eric-Scott/about/) has its own layout and section links. Its copy is in `app/about/page.tsx`; the three photos were cropped from the supplied design and can be replaced in `app/about/images/` when original files are available.
 
