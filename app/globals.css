@@ -424,21 +424,38 @@ img {
   pointer-events: none;
 }
 
+.project-title,
+.project-title-measure span {
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
 .project-title {
   margin: 0;
   padding: 0.035em 0.04em 0.06em;
   background: var(--paper);
   color: #231f20;
-  font-size: clamp(1.65rem, var(--project-title-size), min(17vw, 23dvh));
-  font-weight: 900;
-  line-height: 0.95;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.25rem, var(--project-fit-size, var(--project-title-size)), min(17vw, 23dvh));
   text-align: center;
-  text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: anywhere;
   transform-origin: top center;
   transform: scale(calc(1 - var(--project-title-reduction) * var(--project-motion)));
+}
+
+.project-title-measure {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+
+.project-title-measure span {
+  display: inline-block;
+  font-size: 100px;
+  white-space: nowrap;
 }
 
 .project-block-copy a {

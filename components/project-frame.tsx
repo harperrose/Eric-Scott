@@ -9,6 +9,7 @@ export function ProjectFrame({ name, children }: { name: string; children: React
   const frame = useRef<HTMLElement>(null);
   const content = useRef<HTMLElement>(null);
   const masthead = useRef<HTMLElement>(null);
+  const titleMeasure = useRef<HTMLSpanElement>(null);
   const dock = useRef<HTMLElement>(null);
   const [atTop, setAtTop] = useState(true);
 
@@ -16,8 +17,9 @@ export function ProjectFrame({ name, children }: { name: string; children: React
     const root = frame.current;
     const scroller = content.current;
     const title = masthead.current;
+    const text = titleMeasure.current;
     const footer = dock.current;
-    if (!root || !scroller || !title || !footer) return;
+    if (!root || !scroller || !title || !text || !footer) return;
 
     let distance = 1;
     const sync = () => {
@@ -26,6 +28,10 @@ export function ProjectFrame({ name, children }: { name: string; children: React
       setAtTop(top === 0);
     };
     const measure = () => {
+      if (text.offsetWidth) {
+        // Measure the loaded typeface and leave a little room for the title's padding.
+        root.style.setProperty("--project-fit-size", `${title.clientWidth * 97 / text.offsetWidth}px`);
+      }
       distance = Math.min(MAX_TRANSITION_DISTANCE, Math.max(56, title.offsetHeight));
       root.style.setProperty("--project-distance", `${distance}px`);
       root.style.setProperty("--project-dock-height", `${footer.offsetHeight}px`);
@@ -33,6 +39,7 @@ export function ProjectFrame({ name, children }: { name: string; children: React
     };
     const resize = new ResizeObserver(measure);
     resize.observe(title);
+    resize.observe(text);
     resize.observe(footer);
     scroller.addEventListener("scroll", sync, { passive: true });
     measure();
@@ -42,8 +49,8 @@ export function ProjectFrame({ name, children }: { name: string; children: React
     };
   }, []);
 
-  // Fit long channel names without compressing individual glyphs.
-  const titleSize = `${175 / Math.max(1, Array.from(name.toUpperCase()).length)}vw`;
+  // Give the static HTML a size before the browser measures the loaded font.
+  const titleSize = `${155 / Math.max(1, Array.from(name.toUpperCase()).length)}vw`;
 
   return (
     <main className="project-page" ref={frame} data-at-top={atTop}>
@@ -53,6 +60,9 @@ export function ProjectFrame({ name, children }: { name: string; children: React
             <h1 id="project-title" className="project-title" style={{ "--project-title-size": titleSize } as CSSProperties}>
               {name}
             </h1>
+            <div className="project-title-measure" aria-hidden="true">
+              <span ref={titleMeasure}>{name}</span>
+            </div>
           </header>
           {children}
         </div>
